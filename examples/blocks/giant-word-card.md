@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: giant-word-card] Fill the screen with "{TEXT}"{, with a small photo of SUBJECT}.
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: giant-word-card] Fill the screen with "56 TIMES", with a small locomotive photo.
 ```
 
-The narration it was built on (`video-projects/example-time-zones/script.md`):
+The narration it was built on (the upstream example `example-time-zones`):
 
 > For the railroads, that was a problem: by one count, they ran on fifty-six different times.
 
 ## What the agent builds
 
-Scene `railroads` of `video-projects/example-time-zones/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `railroads` of the upstream example `example-time-zones`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -91,8 +92,8 @@ Scene `railroads` of `video-projects/example-time-zones/storyboard.json`, as the
 
 ## Agent notes
 
-How Claude turns `[block: giant-word-card]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: giant-word-card]` into a scene (the `talking-head-edit` skill reads this section):
 
-- **Script:** spell the number as spoken; the number itself must be in `RESEARCH.md` (keep qualifiers such as "by one count").
+- **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): spell the number as spoken; the number itself must be in `RESEARCH.md` (keep qualifiers such as "by one count").
 - **Storyboard:** `text` (1–2 words or a number), `ground: white|black`, optional `photo` + `photoBox` (design px) that never covers the letters. Event `photo` on the noun it shows (kind `object`).
 - **Check:** a still with the photo in: every letter readable.

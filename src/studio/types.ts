@@ -1,7 +1,16 @@
 /**
- * storyboard.json — the whole video as DATA. RULE: frames never appear here. Every time is a spoken WORD (plus a small
- * offset in frames at the storyboard fps), a scene id, or — only in music-only passages — seconds. Re-recording the voice-over
- * re-cues the words, so the whole video re-times itself. JSON Schema: src/studio/storyboard.schema.json.
+ * storyboard.json (version 2): the visual edit of a talking-head video, as DATA.
+ *
+ * The picture is built in three layers:
+ *   1. the A-roll: the speaker, cut by `edit.json` (the edit decision list) and published as `aroll.json`;
+ *   2. `scenes`: full-frame cutaways (illustrations, B-roll, title cards) that replace the speaker for a while;
+ *      every gap between scenes shows the speaker (an implicit `TalkingHead` scene);
+ *   3. `overlays`: graphics drawn over whatever is on screen (lower thirds, keyword pops, photos, lists).
+ * The sound is the A-roll's own sound, plus `music` and `sfx`.
+ *
+ * RULE: frames never appear here. Every time is a spoken WORD of the edited A-roll (plus a small offset in frames at
+ * the storyboard fps), an A-roll segment, a scene id, or seconds. Changing the cut (edit.json) re-times the whole video.
+ * JSON Schema: src/studio/storyboard.schema.json.
  */
 export type EventKind =
   | "cut" // keyword cut: word onset, offset 0
@@ -22,29 +31,25 @@ type Common = {
   offset?: number;
   /** default offset/edge of this kind of event when `offset`/`edge` are omitted */
   kind?: EventKind;
-  /** music-only passages ONLY: move onto the nearest beat / eighth of the first music track that has `cues` (never on a cut under narration) */
+  /** music-only passages ONLY: move onto the nearest beat / eighth of the first music track that has `cues` */
   snap?: "beat" | "eighth";
 };
-/** a spoken word of the voice-over script: `word` text (case/punctuation-insensitive), `nth` = 1-based occurrence, edge = onset (default), stress or end */
-export type WordAnchor = Common & { word: string; nth?: number; edge?: "start" | "stress" | "end" };
-/** the END of scene `after` (= the start of the scene that follows it, or its explicit `end`) */
+/**
+ * A spoken word of the EDITED A-roll: `word` text (case/punctuation-insensitive), edge = onset (default), stress or end.
+ * In a long video, pin the occurrence with `ctx`: a run of consecutive spoken words that contains `word` ("why prices
+ * keep rising"); `nth` then counts occurrences of that run. Without `ctx`, `nth` counts occurrences of the word.
+ * `tools/py tools/edit/anchor.py <slug> "<phrase>"` prints a unique anchor for any phrase.
+ */
+export type WordAnchor = Common & { word: string; ctx?: string; nth?: number; edge?: "start" | "stress" | "end" };
+/** the END of scene / overlay `after` */
 export type AfterAnchor = Common & { after: string };
-/** absolute timeline seconds — music-only passages (intro before the voice, outro) only */
+/** absolute timeline seconds (music-only passages, the tail after the speaker) */
 export type SecAnchor = Common & { sec: number };
 /** the end of the video */
 export type EndAnchor = Common & { end: true };
-export type Anchor = WordAnchor | AfterAnchor | SecAnchor | EndAnchor;
-
-/** frame format: `landscape` (default, 1920×1080 design canvas) or `short` (YouTube Shorts, 1080×1920 portrait; `--scale=2` -> 2160×3840) */
-export type Format = "landscape" | "short";
-/** where the burned-in captions sit: `bottom` (full-frame shots, block centre y 1688) or `seam` (two-up shots, centre y 1010); `split` = old name of `seam` */
-export type CaptionPos = "bottom" | "seam";
-export type CaptionPosInput = CaptionPos | "split";
-export type Captions = {
-  pos?: CaptionPosInput;
-  /** spoken phrase -> display text (multi-word, case-insensitive), e.g. {"thirty-nine": "39", "twenty nineteen": "2019"}; one karaoke box covers the replaced token */
-  replace?: Record<string, string>;
-};
+/** an A-roll segment of edit.json by its `id` (inserted clips, chapters); `$end` = the end of the A-roll */
+export type SegAnchor = Common & { seg: string; edge?: "start" | "end" };
+export type Anchor = WordAnchor | AfterAnchor | SecAnchor | EndAnchor | SegAnchor;
 
 export type Look = "voxLight" | "voxEarworm" | "voxExplainer" | "voxEditorial" | "paperDesk" | "darkCollage" | "voxScrapbook";
 
@@ -52,20 +57,19 @@ export type TransitionKind = "cut" | "blurThrough" | "spinSwap" | "dip" | "drop"
 /** boundary treatment into a scene (or out of the previous one). Sound-locked kinds bring their SFX (sub_boom, whoosh, black_thump, bass_hit) */
 export type Transition = {
   kind: TransitionKind;
-  /** dip: "act" (18/17/36 f, once per film) or "chapter" (5/9/8 f). paperSlide: "in" (the next scene arrives on a sheet,
-   *  10 f, default) or "out" (the current sheet leaves and reveals the next, 12 f) */
+  /** dip: "act" (18/17/36 f) or "chapter" (5/9/8 f). paperSlide: "in" (10 f, default) or "out" (12 f) */
   variant?: "act" | "chapter" | "in" | "out";
   /** paperSlide: the corner the sheet comes from ("in", default "bl") or leaves to ("out", default "tr") */
   corner?: "tl" | "tr" | "bl" | "br";
   /** false mutes the transition's own SFX (`standard` profile: silent unless true) */
   sfx?: boolean;
   /** `cut` only: chapter hole. The running music bed ends `hole` frames (5–29) before the cut and the next music cue
-   *  starts the profile's `cueAfterCutF` after it (standard +3 f, scrapbook 0 f, earworm -3.5 f). Frames @ the storyboard fps */
+   *  starts the profile's `cueAfterCutF` after it. Frames @ the storyboard fps */
   hole?: number;
 };
 
 export type SceneEvent = {
-  /** key the recipe looks up (see the recipe's `events` in docs/style-guide/14-production-pipeline.md) */
+  /** key the recipe looks up (see the recipe's `events` in src/recipes/index.ts) */
   id: string;
   at: Anchor;
   /** optional second time (exit / end of a hold), same anchor forms */
@@ -73,25 +77,32 @@ export type SceneEvent = {
   kind?: EventKind;
 };
 
+/** how the speaker is shown. `full`: the camera frame. `punch`: zoomed in on the face (`aroll.punch`). `push`: a slow
+ *  push-in from full to punch over the scene. `left` / `right`: the speaker in a torn-edge panel on that side, the look's
+ *  ground on the other half (put an overlay there) */
+export type Framing = "full" | "punch" | "push" | "left" | "right";
+
 export type Scene = {
   id: string;
-  /** recipe name, see src/recipes/index.ts */
+  /** recipe name, see src/recipes/index.ts. `TalkingHead` = the speaker with a chosen framing */
   recipe: string;
   /** the cut INTO this scene */
   start: Anchor;
-  /** optional; default = start of the next scene (last scene: video end) */
+  /** the cut back OUT of it (default: 5 s after the start, or the next scene's start if sooner). Always set it */
   end?: Anchor;
   /** recipe props. Strings `assets/...` / `audio/...` are project-relative; `kit:assets/...` is a kit asset under public/. Keys `at`, `until`, `*At`, `*Until` hold anchors */
   props?: Record<string, unknown>;
   events?: SceneEvent[];
   transitionIn?: Transition;
+  /** the cut back to the speaker (or into the next scene when it starts where this one ends) */
   transitionOut?: Transition;
-  /** declared montage burst: the validator allows the cut INTO this scene 3 f (not 6) after the previous cut (`standard` profile) */
+  /** declared montage burst: the validator allows the cut INTO this scene 3 f (not 6) after the previous cut */
   burst?: boolean;
-  /** `short` format with captions on: caption position for this scene (default: the storyboard's) */
-  captionPos?: CaptionPosInput;
   note?: string;
 };
+
+/** a graphic over the picture. Same fields as a scene; its recipe draws on a transparent frame (src/recipes/overlay/) */
+export type Overlay = Omit<Scene, "transitionIn" | "transitionOut" | "burst">;
 
 export type MusicTrack = {
   id: string;
@@ -100,13 +111,13 @@ export type MusicTrack = {
   kind?: "bed" | "song";
   in: Anchor;
   out: Anchor;
-  /** dB; bed default: the profile's (earworm AUDIO_DEFAULTS.musicBedDb -7.6 gap level re the voice; standard -13) */
+  /** dB (bed default: the profile's) */
   gainDb?: number;
-  /** ride the bed under narration with the measured duck (default: the profile's, earworm true, standard false) */
+  /** ride the bed under the speaker with the measured duck (default: the profile's) */
   ride?: boolean | { duckDb?: number; releaseSec?: number; attackSec?: number };
   fadeInSec?: number;
   fadeOutSec?: number;
-  /** song excerpt: seconds into the file */
+  /** seconds into the file */
   startFromSec?: number;
   /** cue file of this track (make_cues.py --no-words): enables `snap` in music-only passages */
   cues?: string;
@@ -119,36 +130,39 @@ export type SfxItem = {
   gainDb?: number;
   /** kit names: `at` is the sound's PEAK (default true) */
   peak?: boolean;
-  /** file paths: seconds from the clip start to its peak — filled by publish_project.py from the clip's
-   *  `.json` sidecar (make_sfx.py / extract_vox_sfx.py), so `at` lands on the PEAK */
+  /** file paths: seconds from the clip start to its peak, filled by publish from the clip's `.json` sidecar */
   peakSec?: number;
 };
 
+/** project-wide treatment of the speaker */
+export type ARollStyle = {
+  /** face centre in the camera frame, 0..1 (default 0.5, 0.4): punch-ins and side panels centre on it */
+  face?: { x: number; y: number };
+  /** punch-in zoom (default 1.15) */
+  punch?: number;
+  /** at every jump cut inside the speaker's shots: `alternate` toggles full / punch (default), `none` keeps the framing */
+  jumpCuts?: "alternate" | "none";
+  /** film finish on the speaker: `none` (default: clean camera picture) or `grain` (the look's grain and vignette only) */
+  finish?: "none" | "grain";
+  /** A-roll level in dB (default 0: publish has already normalised it to the project's loudness target) */
+  gainDb?: number;
+};
+
 export type Storyboard = {
-  version: 1;
+  version: 2;
   title?: string;
+  /** = the project fps (the camera's frame rate) */
   fps: number;
-  /** `short`: 9:16 portrait composition (1080×1920); portrait recipes (src/recipes/short/) get the 1080×1920 design space, landscape recipes a centred band (`shortBand`) */
-  format?: Format;
-  /** burned-in karaoke captions built from the voice cue words (`true` = bottom, or `{pos}`; src/studio/ShortCaptions.tsx) */
-  captions?: boolean | Captions;
-  /** `short`: landscape recipes render as a centred band of the 1920×1080 design at this scale of the 1080-wide frame (default 0.63 -> 1210×680) */
-  shortBand?: { scale?: number };
-  /** QA flags */
-  debug?: {
-    /** draw the YouTube Shorts UI zones as translucent boxes (stills only) */
-    safeArea?: boolean;
-  };
   look?: Look;
-  /** sync + mix defaults (src/audio/profiles.ts). Default: voxEarworm / no look -> "earworm", any other look -> "standard" */
-  profile?: "earworm" | "standard";
-  /** the voice-over: files come from project.json via publish_project.py (vo.wav, vo.cues.json) */
-  vo?: { gainDb?: number; leadSec?: number };
+  /** sync + mix defaults (src/audio/profiles.ts). Default "talking" (speaker on camera, bed ridden well under the voice) */
+  profile?: "talking" | "earworm" | "standard" | "scrapbook";
+  aroll?: ARollStyle;
   music?: MusicTrack[];
   sfx?: SfxItem[];
+  /** full-frame cutaways, in time order, not overlapping */
   scenes: Scene[];
-  /** the video ends at the start of `scene` (default: the last scene) plus `tailSec` */
-  end?: { scene?: string; tailSec?: number };
-  /** extra words the re-cue report tracks (recue.py reads this) */
-  anchors?: { id: string; anchor: string }[];
+  /** graphics over the picture; may overlap each other and scene cuts */
+  overlays?: Overlay[];
+  /** the video ends `tailSec` after the A-roll (default 0); an end card goes in that tail */
+  end?: { tailSec?: number };
 };

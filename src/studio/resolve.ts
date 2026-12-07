@@ -1,25 +1,29 @@
 import { AUDIO_DEFAULTS, createCueIndex, cueFrame, syncF, type CueIndex, type Cues } from "../audio";
 import { MIX_PROFILES, SYNC_PROFILES, bedDefaults, profileOf, type ProfileName } from "../audio/profiles";
-import type { Anchor, CaptionPos, CaptionPosInput, Format, EventKind, MusicTrack, Scene, SfxItem, Storyboard, Transition } from "./types";
+import { AROLL_DEFAULTS, markJumpCuts, type ARoll, type ResolvedARoll } from "./aroll";
+import type { Anchor, EventKind, MusicTrack, Overlay, Scene, SfxItem, Storyboard, Transition } from "./types";
 
 /** Default edge per event kind (only `pop` rides the stressed syllable). */
 const KIND_EDGE: Partial<Record<EventKind, "stress">> = { pop: "stress" };
 
-/** Default offset (frames @25, scaled to the fps) and edge per event kind of a profile: the measured SYNC table of doc 11 §2 (earworm) or the sample defaults (standard). */
+/** Default offset (frames @25, scaled to the fps) and edge per event kind of a profile (doc 11 §2). */
 export const kindDefaults = (profile: ProfileName): Record<EventKind, { offset: number; edge: "start" | "stress" | "end" }> =>
   Object.fromEntries(
     Object.entries(SYNC_PROFILES[profile].kindOffsetF).map(([k, offset]) => [k, { offset, edge: KIND_EDGE[k as EventKind] ?? "start" }]),
   ) as Record<EventKind, { offset: number; edge: "start" | "stress" | "end" }>;
-export const KIND_DEFAULTS = kindDefaults("earworm");
 
+const ANCHOR_FIELDS = ["word", "ctx", "nth", "edge", "offset", "kind", "snap", "after", "sec", "end", "seg"];
 export const isAnchor = (v: unknown): v is Anchor =>
   !!v && typeof v === "object" && !Array.isArray(v) &&
-  ("word" in v || "after" in v || "sec" in v || "end" in v) &&
-  Object.keys(v).every((k) => ["word", "nth", "edge", "offset", "kind", "snap", "after", "sec", "end"].includes(k));
+  ("word" in v || "after" in v || "sec" in v || "end" in v || "seg" in v) &&
+  Object.keys(v).every((k) => ANCHOR_FIELDS.includes(k));
 
-/** bed drop under clip speech (doc 11 §5: ≈ 20 dB in the speech band); `bed: "out"` takes the bed out for a key bite */
+/** bed drop under clip sound (doc 11 §5: ≈ 20 dB in the speech band); `bed: "out"` takes the bed out for a key bite */
 const CLIP_BED_DUCK_DB = -20;
 const CLIP_BED_OUT_DB = -60;
+/** a scene / overlay without `end` lasts this long (the validator warns) */
+const DEFAULT_SCENE_S = 5;
+const DEFAULT_OVERLAY_S = 4;
 
 const ANCHOR_KEY = /^(at|until)$|(At|Until)$/;
 const ASSET = /^(kit:)?(assets|audio)\/.+\.[A-Za-z0-9]{2,5}$/;
@@ -27,8 +31,7 @@ const ASSET = /^(kit:)?(assets|audio)\/.+\.[A-Za-z0-9]{2,5}$/;
 /** `assets/x.png` -> `projects/<slug>/assets/x.png`; `kit:assets/x.png` -> `assets/x.png` (both are public/-relative). */
 export const publicPath = (slug: string, s: string) => (s.startsWith("kit:") ? s.slice(4) : `projects/${slug}/${s}`);
 
-/** `split` is the old name of `seam` */
-const capPos = (p?: CaptionPosInput): CaptionPos => (p === "seam" || p === "split" ? "seam" : "bottom");
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 export type ResolvedScene = {
   id: string; recipe: string; start: number; end: number; dur: number;
@@ -36,15 +39,16 @@ export type ResolvedScene = {
   /** event id -> frames relative to the scene start */
   events: Record<string, { at: number; until?: number }>;
   transitionIn?: Transition;
-  captionPos?: CaptionPos;
+  /** an implicit speaker scene filling a gap between cutaways */
+  implicit?: boolean;
   seed: string;
 };
-/** the own sound of a `FootageClip` scene (played by StoryAudio) and what the music bed does under it. All frames @ the storyboard fps, absolute. */
+/** the own sound of a `FootageClip` cutaway (`audio: true`) or a bed window under an inserted A-roll clip. Frames absolute. */
 export type ResolvedClip = {
   id: string; src: string;
   /** frame the sound starts (the scene start minus `audioLeadF`, a J-cut) and the source frame it plays from */
   at: number; srcFrom: number; len: number; gainDb: number;
-  /** false: no sound (the bed window may still apply) */
+  /** false: no sound here (the A-roll plays it, or there is none); the bed window may still apply */
   play: boolean;
   /** bed gain change under [at, at + len), dB (negative); null = the bed is left alone */
   bedDb: number | null;
@@ -52,36 +56,56 @@ export type ResolvedClip = {
 export type ResolvedTrack = Omit<MusicTrack, "in" | "out" | "src"> & { src: string; in: number; out: number };
 export type ResolvedSfx = { src: string; kit: boolean; at: number; gainDb?: number; peak: boolean };
 export type ResolvedStoryboard = {
-  slug: string; fps: number; format: Format; captions?: { pos: CaptionPos; replace?: Record<string, string> }; bandScale?: number; safeArea: boolean; look: NonNullable<Storyboard["look"]>; profile: ProfileName; leadF: number; durationInFrames: number; voGainDb: number;
-  scenes: ResolvedScene[]; music: ResolvedTrack[]; sfx: ResolvedSfx[];
-  /** own sound of the `FootageClip` scenes (absent when there are none) */
+  slug: string; fps: number; look: NonNullable<Storyboard["look"]>; profile: ProfileName; durationInFrames: number;
+  aroll: ResolvedARoll;
+  /** the picture, tiled: cutaways plus implicit TalkingHead scenes in every gap */
+  scenes: ResolvedScene[];
+  overlays: ResolvedScene[];
+  music: ResolvedTrack[]; sfx: ResolvedSfx[];
   clips?: ResolvedClip[];
-  /** every public/-relative asset a scene uses (checked for existence by calculateMetadata) */
+  /** every public/-relative asset used (checked for existence by calculateMetadata) */
   assets: string[];
 };
 
-/** Resolve a whole storyboard against the voice cues. Throws with the scene id when a word is not in the cues. */
-export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, musicCues?: Cues): ResolvedStoryboard => {
+/** onset / stress / end frame of a word anchor, with `ctx` (a run of consecutive words containing the word) and `nth` */
+export const findWordFrame = (idx: CueIndex, a: { word: string; ctx?: string; nth?: number }, edge: "start" | "stress" | "end", offset: number): number => {
+  if (!a.ctx) return cueFrame({ cues: idx, word: a.word, nth: a.nth, edge, offset });
+  const run = a.ctx.split(/\s+/).map(norm).filter(Boolean);
+  const target = norm(a.word);
+  const within = run.indexOf(target);
+  if (within < 0) throw new Error(`"${a.word}" is not one of the words of ctx "${a.ctx}"`);
+  const norms = idx.words.map((w) => norm(w.text));
+  let n = 0;
+  for (let i = 0; i + run.length <= norms.length; i++) {
+    if (run.every((t, k) => norms[i + k] === t) && ++n === (a.nth ?? 1)) {
+      const w = idx.words[i + within];
+      const base = edge === "end" ? w.frame_end : edge === "stress" ? w.frame_stress : w.frame_onset;
+      return base + offset;
+    }
+  }
+  throw new Error(`ctx "${a.ctx}"${a.nth ? "#" + a.nth : ""} not found`);
+};
+
+/** Resolve a whole storyboard against the edited A-roll. Throws with the scene id when an anchor does not resolve. */
+export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, aroll: ARoll, musicCues?: Cues): ResolvedStoryboard => {
   const fps = sb.fps;
   const profile = profileOf(sb.profile, sb.look);
   const sync = SYNC_PROFILES[profile];
   const KINDS = kindDefaults(profile);
   const idx: CueIndex = createCueIndex(voCues, fps);
   const mIdx = musicCues ? createCueIndex(musicCues, fps) : null;
-  const leadF = Math.round((sb.vo?.leadSec ?? 0) * fps);
   const assets = new Set<string>();
-
-  const startCache = new Map<string, number>();
-  const stack: string[] = [];
+  const k = fps / aroll.fps;
+  const segments = aroll.segments.map((s) => ({ ...s, from: Math.round(s.from * k), len: Math.round(s.len * k), srcFrom: Math.round(s.srcFrom * k) }));
+  const arollEnd = segments.reduce((m, s) => Math.max(m, s.from + s.len), 0);
+  const videoEnd = arollEnd + Math.round((sb.end?.tailSec ?? 0) * fps);
   let where = "storyboard";
 
-  const sceneIdx = (id: string) => {
-    const i = sb.scenes.findIndex((s) => s.id === id);
-    if (i < 0) throw new Error(`${where}: unknown scene "${id}"`);
-    return i;
-  };
-  const endScene = sb.end?.scene ? sceneIdx(sb.end.scene) : sb.scenes.length - 1;
-  const videoEnd = (): number => sceneStart(endScene) + Math.round((sb.end?.tailSec ?? 4) * fps);
+  const explicit: (Scene | Overlay)[] = [...sb.scenes, ...(sb.overlays ?? [])];
+  const byId = new Map(explicit.map((s) => [s.id, s]));
+  const startCache = new Map<string, number>();
+  const endCache = new Map<string, number>();
+  const stack: string[] = [];
 
   const anchor = (a: Anchor, defKind: EventKind | null, isUntil = false): number => {
     const kind = a.kind ?? defKind;
@@ -90,44 +114,65 @@ export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, mu
     if ("word" in a) {
       const off = a.offset ?? (isUntil ? 0 : Math.round(def.offset * fps / 25));
       try {
-        f = cueFrame({ cues: idx, word: a.word, nth: a.nth, edge: a.edge ?? def.edge, offset: off }) + leadF;
-      } catch {
-        throw new Error(`${where}: word "${a.word}"${a.nth ? "#" + a.nth : ""} not found in the voice-over cues`);
+        f = findWordFrame(idx, a, a.edge ?? def.edge, off);
+      } catch (e) {
+        throw new Error(`${where}: word "${a.word}"${a.nth ? "#" + a.nth : ""}${a.ctx ? ` (ctx "${a.ctx}")` : ""} not found in the edited A-roll: ${(e as Error).message}`);
       }
     } else {
       const off = a.offset ?? 0;
       if ("sec" in a) f = Math.round(a.sec * fps) + off;
-      else if ("after" in a) f = sceneEnd(sceneIdx(a.after)) + off;
-      else f = videoEnd() + off;
+      else if ("after" in a) f = endOf(a.after) + off;
+      else if ("seg" in a) {
+        if (a.seg === "$end") f = arollEnd + off;
+        else {
+          const s = segments.find((x) => x.id === a.seg);
+          if (!s) throw new Error(`${where}: no A-roll segment with id "${a.seg}" in edit.json`);
+          f = (a.edge === "end" ? s.from + s.len : s.from) + off;
+        }
+      } else f = videoEnd + off;
     }
     if (a.snap && mIdx) f = a.snap === "eighth" ? mIdx.snapToEighth(f) : mIdx.snapToBeat(f);
     return f;
   };
 
-  function sceneStart(i: number): number {
-    const s = sb.scenes[i];
-    const hit = startCache.get(s.id);
-    if (hit !== undefined) return hit;
-    if (stack.includes(s.id)) throw new Error(`cyclic anchors through scene "${s.id}"`);
-    stack.push(s.id);
+  const guarded = <T,>(id: string, label: string, fn: () => T): T => {
+    if (stack.includes(id + label)) throw new Error(`cyclic anchors through "${id}"`);
+    stack.push(id + label);
     const prev = where;
-    where = `scene "${s.id}" start`;
-    const f = anchor(s.start, sync.defaultCutKind);
-    where = prev;
-    stack.pop();
-    startCache.set(s.id, f);
+    where = `"${id}" ${label}`;
+    try {
+      return fn();
+    } finally {
+      where = prev;
+      stack.pop();
+    }
+  };
+  function startOf(id: string): number {
+    const hit = startCache.get(id);
+    if (hit !== undefined) return hit;
+    const s = byId.get(id);
+    if (!s) throw new Error(`${where}: unknown scene or overlay "${id}"`);
+    const isScene = sb.scenes.includes(s as Scene);
+    const f = guarded(id, "start", () => anchor(s.start, isScene ? sync.defaultCutKind : "object"));
+    startCache.set(id, f);
     return f;
   }
-  function sceneEnd(i: number): number {
-    const s = sb.scenes[i];
-    if (s.end) {
-      const prev = where;
-      where = `scene "${s.id}" end`;
-      const f = anchor(s.end, null, true);
-      where = prev;
-      return f;
+  function endOf(id: string): number {
+    const hit = endCache.get(id);
+    if (hit !== undefined) return hit;
+    const s = byId.get(id);
+    if (!s) throw new Error(`${where}: unknown scene or overlay "${id}"`);
+    let f: number;
+    if (s.end) f = guarded(id, "end", () => anchor(s.end as Anchor, null, true));
+    else {
+      const i = sb.scenes.indexOf(s as Scene);
+      const st = startOf(id);
+      f = st + Math.round((i >= 0 ? DEFAULT_SCENE_S : DEFAULT_OVERLAY_S) * fps);
+      if (i >= 0 && i + 1 < sb.scenes.length) f = Math.min(f, startOf(sb.scenes[i + 1].id));
     }
-    return i + 1 < sb.scenes.length ? sceneStart(i + 1) : videoEnd();
+    f = Math.min(f, videoEnd);
+    endCache.set(id, f);
+    return f;
   }
 
   const walk = (v: unknown, key: string | null, base: number): unknown => {
@@ -147,42 +192,71 @@ export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, mu
     return v;
   };
 
-  const scenes: ResolvedScene[] = sb.scenes.map((s: Scene, i) => {
-    where = `scene "${s.id}"`;
-    const start = sceneStart(i);
-    const end = sceneEnd(i);
+  const resolveOne = (s: Scene | Overlay): ResolvedScene => {
+    const start = startOf(s.id);
+    const end = Math.max(start + 1, endOf(s.id));
     const events: ResolvedScene["events"] = {};
     for (const e of s.events ?? []) {
-      where = `scene "${s.id}" event "${e.id}"`;
+      where = `"${s.id}" event "${e.id}"`;
       events[e.id] = {
         at: anchor(e.at, e.kind ?? "object") - start,
         ...(e.until ? { until: anchor(e.until, null, true) - start } : {}),
       };
     }
-    where = `scene "${s.id}" props`;
+    where = `"${s.id}" props`;
     const props = walk(s.props ?? {}, null, start) as Record<string, unknown>;
-    let tin = s.transitionIn ?? (i > 0 ? sb.scenes[i - 1].transitionOut : undefined);
-    // profiles whose transitions are silent (standard) mute a transition's own SFX unless it sets `sfx` itself
-    if (tin && tin.kind !== "cut" && tin.sfx === undefined && !MIX_PROFILES[profile].transitionSfx) tin = { ...tin, sfx: false };
-    return { id: s.id, recipe: s.recipe, start, end, dur: Math.max(1, end - start), props, events, transitionIn: tin, ...(s.captionPos ? { captionPos: capPos(s.captionPos) } : {}), seed: `${slug}-${s.id}` };
-  });
+    where = "storyboard";
+    return { id: s.id, recipe: s.recipe, start, end, dur: Math.max(1, end - start), props, events, seed: `${slug}-${s.id}` };
+  };
 
-  // FootageClip: own sound (default on; `audio: false` for B-roll), J-cut `audioLeadF`, bed drop (`bed`: duck | out | keep)
+  // cutaways, then the speaker in every gap
+  const cut = sb.scenes.map((s) => ({ src: s, r: resolveOne(s) }));
+  const scenes: ResolvedScene[] = [];
+  let cursor = 0;
+  let n = 0;
+  let prevSrc: Scene | null = null;
+  const fill = (to: number) => {
+    if (to <= cursor) return;
+    const tin = prevSrc?.transitionOut;
+    scenes.push({ id: `aroll-${++n}`, recipe: "TalkingHead", start: cursor, end: to, dur: to - cursor, props: {}, events: {}, implicit: true, seed: `${slug}-aroll-${n}`, ...(tin ? { transitionIn: tin } : {}) });
+    prevSrc = null;
+    cursor = to;
+  };
+  for (const { src, r } of cut) {
+    fill(r.start);
+    const tin = src.transitionIn ?? (prevSrc && r.start <= cursor ? prevSrc.transitionOut : undefined);
+    scenes.push({ ...r, ...(tin ? { transitionIn: tin } : {}) });
+    prevSrc = src;
+    cursor = Math.max(cursor, r.end);
+  }
+  fill(videoEnd);
+  // profiles whose transitions are silent (standard) mute a transition's own SFX unless it sets `sfx` itself
+  for (const s of scenes) {
+    const t = s.transitionIn;
+    if (t && t.kind !== "cut" && t.sfx === undefined && !MIX_PROFILES[profile].transitionSfx) s.transitionIn = { ...t, sfx: false };
+  }
+  const overlays = (sb.overlays ?? []).map(resolveOne);
+
+  // own sound of cutaways: FootageClip `audio: true` (B-roll is silent by default: the speaker keeps talking)
   const clips: ResolvedClip[] = [];
-  sb.scenes.forEach((s, i) => {
-    const rs = scenes[i];
+  for (const { src: s, r: rs } of cut) {
     const p = rs.props as { src?: unknown; startFromSec?: number; endAtSec?: number; audio?: boolean; audioDb?: number; audioLeadF?: number; bed?: string };
-    if (s.recipe !== "FootageClip" || typeof p.src !== "string") return;
-    const play = p.audio !== false;
+    if (s.recipe !== "FootageClip" || typeof p.src !== "string") continue;
+    const play = p.audio === true;
     const bed = p.bed ?? (play ? "duck" : "keep");
-    if (!play && bed === "keep") return;
+    if (!play && bed === "keep") continue;
     const from = Math.round((p.startFromSec ?? 0) * fps);
     let at = rs.start - Math.max(0, Math.round(p.audioLeadF ?? 0));
     let srcFrom = from - (rs.start - at);
-    if (srcFrom < 0) { at -= srcFrom; srcFrom = 0; } // the file starts too late for the whole lead: shorten it
+    if (srcFrom < 0) { at -= srcFrom; srcFrom = 0; }
     const end = p.endAtSec !== undefined ? Math.min(rs.end, rs.start + Math.round((p.endAtSec - (p.startFromSec ?? 0)) * fps)) : rs.end;
-    clips.push({ id: s.id, src: p.src, at, srcFrom, len: Math.max(1, end - at), gainDb: p.audioDb ?? 0, play, bedDb: bed === "keep" ? null : bed === "out" ? CLIP_BED_OUT_DB : CLIP_BED_DUCK_DB });
-  });
+    clips.push({ id: s.id, src: p.src, at, srcFrom, len: Math.max(1, end - at), gainDb: p.audioDb ?? -12, play, bedDb: bed === "keep" ? null : bed === "out" ? CLIP_BED_OUT_DB : CLIP_BED_DUCK_DB });
+  }
+  // inserted clips in the A-roll carry their own sound (in aroll.wav): the music bed drops under them
+  for (const s of segments) {
+    if (s.kind !== "clip") continue;
+    clips.push({ id: `seg-${s.id ?? s.from}`, src: aroll.audio, at: s.from, srcFrom: 0, len: s.len, gainDb: 0, play: false, bedDb: CLIP_BED_DUCK_DB });
+  }
 
   const trackSrc = (src: string) => {
     const p = publicPath(slug, src);
@@ -198,30 +272,33 @@ export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, mu
   for (const sc of scenes) {
     const hole = sc.transitionIn?.kind === "cut" ? sc.transitionIn.hole : undefined;
     if (!hole) continue;
-    const cut = sc.start;
-    const next = music.filter((m) => m.kind !== "song" && Math.abs(m.in - cut) <= 24);
+    const c = sc.start;
+    const next = music.filter((m) => m.kind !== "song" && Math.abs(m.in - c) <= 24);
     for (const m of music)
-      if (m.kind !== "song" && !next.includes(m) && m.in < cut && m.out > cut - hole) m.out = Math.max(m.in + 1, cut - hole);
-    for (const m of next) m.in = cut + Math.round(sync.cueAfterCutF * fps / 25);
+      if (m.kind !== "song" && !next.includes(m) && m.in < c && m.out > c - hole) m.out = Math.max(m.in + 1, c - hole);
+    for (const m of next) m.in = c + Math.round(sync.cueAfterCutF * fps / 25);
   }
-  // EndCard `silent: true`: all music ends at the card's start (the hard cut leaves digital silence under it)
-  for (const [i, s] of sb.scenes.entries()) {
+  // EndCard `silent: true`: all music ends at the card's start
+  for (const { src: s, r } of cut) {
     if (s.recipe !== "EndCard" || s.props?.silent !== true) continue;
-    const cut = scenes[i].start;
-    for (const m of music) if (m.out > cut) m.out = Math.max(m.in + 1, cut);
-    music.splice(0, music.length, ...music.filter((m) => m.in < cut));
+    for (const m of music) if (m.out > r.start) m.out = Math.max(m.in + 1, r.start);
+    music.splice(0, music.length, ...music.filter((m) => m.in < r.start));
   }
   where = "sfx";
   const sfx: ResolvedSfx[] = (sb.sfx ?? []).map((x: SfxItem) => {
     const kit = !/[\/.]/.test(x.src);
-    // file clips with a published peak offset: start the clip early so its PEAK lands on the anchor
     const shift = !kit && x.peakSec !== undefined && x.peak !== false ? Math.round(x.peakSec * fps) : 0;
     return { src: kit ? x.src : trackSrc(x.src), kit, at: anchor(x.at, null) - shift, gainDb: x.gainDb, peak: x.peak ?? kit };
   });
-  const durationInFrames = Math.max(1, videoEnd());
-  const co = typeof sb.captions === "object" ? sb.captions : undefined;
-  const captions = sb.captions ? { pos: capPos(co?.pos), ...(co?.replace ? { replace: co.replace } : {}) } : undefined;
-  return { slug, fps, format: sb.format ?? "landscape", ...(captions ? { captions } : {}), ...(sb.shortBand?.scale ? { bandScale: sb.shortBand.scale } : {}), safeArea: !!sb.debug?.safeArea, look: sb.look ?? "voxEarworm", profile, leadF, durationInFrames, voGainDb: sb.vo?.gainDb ?? AUDIO_DEFAULTS.narrationGainDb, scenes, music, sfx, ...(clips.length ? { clips } : {}), assets: [...assets] };
+
+  assets.add(aroll.video);
+  assets.add(aroll.audio);
+  const style = { ...AROLL_DEFAULTS, ...(sb.aroll ?? {}), face: { ...AROLL_DEFAULTS.face, ...(sb.aroll?.face ?? {}) } };
+  const resolvedARoll: ResolvedARoll = { ...aroll, fps, segments: markJumpCuts(segments), style };
+  return {
+    slug, fps, look: sb.look ?? "voxEarworm", profile, durationInFrames: Math.max(1, videoEnd), aroll: resolvedARoll,
+    scenes, overlays, music, sfx, ...(clips.length ? { clips } : {}), assets: [...assets],
+  };
 };
 
-export { syncF };
+export { syncF, AUDIO_DEFAULTS };

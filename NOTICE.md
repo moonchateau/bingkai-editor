@@ -9,17 +9,19 @@ videos as Vox's.
 
 ## What this repository contains, and what it does not
 
-- **Contains:** our own code, our own measurements and written analysis of public videos (`analysis/`, `docs/`), and a
+- **Contains:** our own code, the style guide (`docs/`; the frame-by-frame analysis behind it, `analysis/`, stays in the
+  upstream project, https://github.com/ilomon10/vox-style-animation), and a
   **catalog** of free-licence assets (`public/assets/library/catalog.json`): links to public-domain and CC0 files on their
   original websites, with their licence evidence and checksums.
 - **Does not contain:** any frame, clip, audio, transcript, logo or other material from Vox or from any other reference
   video, and no asset files. Assets are downloaded on demand from their sources by `tools/library/fetch.py`, or
   generated from fixed seeds (textures, marks, sound effects, demo audio). The one kind of media in the repository is
-  the gallery previews in `examples/`: silent GIFs rendered from this repository's two example projects, showing only
-  public-domain and CC0 pictures from the catalog (credits: each project's `CREDITS.md`).
-- **Reference material you supply** (for example with the `vox-reference` skill) is stored only on your machine, in
-  git-ignored folders (`video-projects/<slug>/reference/`, `video-projects/<slug>/assets/ref/`). Whether you may publish
-  anything cut from it depends on who owns it: only you can clear it.
+  the block previews in `examples/blocks/`: silent GIFs rendered upstream from its example projects, showing only
+  public-domain and CC0 pictures from the catalog (credits: `examples/blocks/CREDITS.md`).
+- **Your footage and anything derived from it** (raw camera files, transcripts, the conformed A-roll, clips you add) is
+  stored only on your machine: raw files stay where you keep them (project.json points at them), the rest lives in
+  git-ignored folders (`video-projects/<slug>/media|cache|transcript|audio|assets/`, `public/projects/`, `out/`).
+  Whether you may publish a clip you add depends on who owns it: only you can clear it.
 
 ## Licences
 

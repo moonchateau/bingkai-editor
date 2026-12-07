@@ -87,7 +87,7 @@ Single crumpled sheet, centred editorial serif title, **mustard dry-brush highli
 
 - [ ] Every graphic animation steps at 12 drawings/s. Render 6 consecutive frames to check: pairs (24 fps) or 3/2 holds (30 fps).
 - [ ] Nothing enters with a plain fade (captions and footage excepted).
-- [ ] The accent covers 2–8 % of the frame. Palette ΔE vs. a reference frame is < 10 (`tools/analysis/compare.py`).
+- [ ] The accent covers 2–8 % of the frame. Palette ΔE vs. a reference frame is < 10 (the upstream project's `tools/analysis/compare.py`).
 - [ ] Ink and paper are within the style's levels. Blacks are lifted where the style says so.
 - [ ] Finish is on: split/CA visible on high-contrast edges at 4K, grain monochrome, vignette or worn edges present.
 - [ ] Camera never fully still for more than 1 s (Vox), or film weave is on (collage).

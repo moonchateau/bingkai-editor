@@ -35,8 +35,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: specimen-comparison] Two {SPECIMENS} side by side: fig. {a} "{LEFT}" ({LEFT CALLOUT}) and fig. {b} "{RIGHT}" ({RIGHT CALLOUT}){, with "LEGEND" below}.
@@ -48,14 +48,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: specimen-comparison] Two brain engravings side by side: fig. c "Qualified" (more grey matter in the posterior hippocampus) and fig. d "Did not qualify" (no such change, nor in 31 men who never trained), with the study as the legend.
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > The ones who qualified grew more grey matter there. The ones who did not, and men who never trained, showed no such change.
 
 ## What the agent builds
 
-Scene `compare` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `compare` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -120,7 +121,7 @@ Scene `compare` of `video-projects/example-cab-brain/storyboard.json`, as the ag
 
 ## Agent notes
 
-How Claude turns `[block: specimen-comparison]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: specimen-comparison]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `left` / `right` (`fig`, `title`, `src`, `callouts[]`), `legend[]`, `ground`, `reveal: "split"` (default) or `"pullback"` (start close on the left, pull back ×1.6 → 1 in 10 f). Events `left`, `right` (on the word that starts the second group, kind `object`), `callouts`.
 - **Facts:** both halves' claims come from `RESEARCH.md`; keep the callouts to two short lines each.

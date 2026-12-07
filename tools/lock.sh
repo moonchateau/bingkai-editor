@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Portable `flock <lockfile> <command…>`: run the command while holding an exclusive lock on <lockfile>.
-# Linux uses flock(1); macOS (no flock) holds an fcntl lock from Python for the command's lifetime.
+# Linux uses flock(1); elsewhere (macOS, Git Bash on Windows) Python holds the lock (fcntl, or msvcrt on Windows) for
+# the command's lifetime.
 #   tools/lock.sh out/.render.lock npx remotion render …
 #   tools/lock.sh out/.render.lock true          # just wait until whoever holds the lock is done
 set -euo pipefail
@@ -8,7 +9,20 @@ set -euo pipefail
 lock="$1"; shift
 mkdir -p "$(dirname "$lock")"
 if command -v flock >/dev/null 2>&1; then exec flock "$lock" "$@"; fi
-exec python3 -c 'import fcntl, os, subprocess, sys
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$here/py" -c 'import os, shutil, subprocess, sys, time
 fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT, 0o644)
-fcntl.flock(fd, fcntl.LOCK_EX)
-sys.exit(subprocess.call(sys.argv[2:]))' "$lock" "$@"
+try:
+    import fcntl
+    fcntl.flock(fd, fcntl.LOCK_EX)
+except ImportError:  # Windows
+    import msvcrt
+    while True:
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            break
+        except OSError:
+            time.sleep(0.5)
+cmd = sys.argv[2:]
+exe = shutil.which(cmd[0]) or cmd[0]  # Windows: npx is npx.cmd
+sys.exit(subprocess.call([exe] + cmd[1:]))' "$lock" "$@"

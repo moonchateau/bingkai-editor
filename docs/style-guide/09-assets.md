@@ -72,7 +72,7 @@ Full research notes, including API probes and rejected candidates: `analysis/ass
 
 Git holds no media. `public/assets/library/catalog.json` lists every asset with its source, licence evidence and checksum;
 files are downloaded on demand (`tools/library/fetch.py`) or generated from a fixed seed. `bash tools/setup.sh` fetches the
-`core` pack; `publish_project.py` fetches whatever a storyboard uses. Details: `public/assets/library/README.md`.
+`core` pack; `tools/edit/publish.py` fetches whatever a storyboard uses. Details: `public/assets/library/README.md`.
 
 | Kind | What | Where it comes from |
 |---|---|---|

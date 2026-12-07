@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # The one Python entry point for tools/: the project venv (tools/.venv, made by tools/setup.sh) when it exists,
-# else the system python3. Always isolated mode (-I): neither the script's folder nor the current folder is put on
+# else the system python. Always isolated mode (-I): neither the script's folder nor the current folder is put on
 # sys.path and PYTHON* variables are ignored, so a downloaded file named like a module is never imported by accident.
-#   tools/py tools/library/search.py "factory"
+# Works in Linux/macOS shells and in Git Bash on Windows (venv layout Scripts/python.exe).
+#   tools/py tools/edit/status.py <slug>
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -x "$here/.venv/bin/python" ]; then exec "$here/.venv/bin/python" -I "$@"; fi
-exec python3 -I "$@"
+for p in "$here/.venv/bin/python" "$here/.venv/Scripts/python.exe"; do
+  if [ -x "$p" ]; then exec "$p" -I "$@"; fi
+done
+if command -v python3 >/dev/null 2>&1 && python3 -c '' >/dev/null 2>&1; then exec python3 -I "$@"; fi
+exec python -I "$@"

@@ -124,7 +124,7 @@ Rules:
 
 | Recipe | Build |
 |---|---|
-| **Cold open with a year** (see `src/proof/ProofEarworm.tsx`) | black collage ground → "1976" digits fly in per digit (`FlyInGlyphs`) (stagger 0/2/4 f, 28 f assemble) → collage unfolds from a seed between "19" and "76" → `SnapPush` stops dead on the place name → station label (`StationLabel`: cursor → box wipe → scramble) |
+| **Cold open with a year** (the upstream `ProofEarworm`) | black collage ground → "1976" digits fly in per digit (`FlyInGlyphs`) (stagger 0/2/4 f, 28 f assemble) → collage unfolds from a seed between "19" and "76" → `SnapPush` stops dead on the place name → station label (`StationLabel`: cursor → box wipe → scramble) |
 | **Song introduction** | the record flies in (≤ 12 f) → needle thump 3 f after it lands → 11 f of crackle → song in hard on a beat → karaoke captions of the vocal → the song ducks 20 dB over 5 f, 8 f before the narrator returns |
 | **Expert introduction** | music pre-faded to its floor on her first word → interview window (native fps) → decode name card built from the cut, surname resolving +3…+5 f after its onset → X exit (2 strokes, 3 f) + 5 f fade when her description ends |
 | **Concept montage** | `Drop` → a multiplane crane through instrument cut-outs, with objects crossing frame centre on their spoken nouns → strip labels naming the instruments |
@@ -141,24 +141,10 @@ Claim → recipe choice is in [13](13-story-to-screen.md) §7.
 ## 8 · Pieces cut from a reference (private)
 
 The look above was measured on the *Earworm* episode, and the kit draws it procedurally: nothing from the episode ships.
-To match a reference closely, cut its reusable pieces into the project with the `vox-reference` skill
-(`tools/reference/README.md`): `tools/assets/extract_assets.py` (median plates, AI mattes, luma/chroma keys, frame
-sequences) and `tools/audio/extract_sfx.py` (voice-safe one-shots with peak sidecars). The pieces stay in the project's
-git-ignored `assets/ref/<id>/`, with `catalog.json`, `CATALOG.md`, `PROVENANCE.md` and contact sheets.
+The upstream project has tools that cut a reference video into reusable pieces (clean plates, cut-outs, marks, SFX);
+this editor does not include them. Pieces you have the rights to (your own earlier videos, footage you licensed) go in
+the project's `assets/` with a `CREDITS.md` line, like any other asset.
 
-| Kind | Typical pieces | Use with |
-|---|---|---|
-| `grounds/` | median-stacked clean plates (black paper, dark newsprint, white paper) with seamless `-tile` versions; torn irises and strips | `BlackCollageGround`, `TornPaper` |
-| `props/` | objects with alpha (records and their spin sequences, radios, phones, microphones, instruments, map cards) | `CutOut`, `Multiplane`, `VinylRecord`, `MapRoute` |
-| `photos/` | archival photos with torn borders, as edited | layout reference |
-| `marks/` | X marks, hand rings, arrows, underlines, scribbles, spark loops | `XMark`, `HandRing`, annotations |
-| `type/` | type treatments as they appear on screen | look reference for the `src/earworm` type components |
-| `fx/` | effect sequences (beams, spectrum bars, bokeh, glitch builds, blur transitions) | timing reference for `src/earworm/fx` |
-| `frames/` | one full-frame reference per shot | `compare.py`, layout matching |
-| `sfx/` | voice-free one-shots (needle drops, ticks, sub booms, swishes, room tone) | storyboard `sfx[]` (placed by peak) |
-
-**Rights.** Cutting a piece out of a video gives no rights: each piece keeps the reference's rights and those of anything
-inside it (`PROVENANCE.md`). Only a reference the user owns can ship; anything else is look development, and HANDOFF.md
-names a replacement (the shared catalog has free grounds, marks, tape, papers, SFX and maps). Never ship a channel's
-logo, bug or wordmark: set `watermark` in the cut list so plates and cut-outs patch it out.
-
+**Rights.** Cutting a piece out of a video gives no rights: each piece keeps the reference's rights and those of
+anything inside it. Never ship a channel's logo, bug or wordmark. The shared catalog has free grounds, marks, tape,
+papers, SFX and maps (`vox-assets` skill).

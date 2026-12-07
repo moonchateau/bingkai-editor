@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: map-route] A map of {REGION}{ with its time zones}; draw a route {A → B → C}; label "{TITLE}", "{SUBTITLE}".
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: map-route] A map of the US time zones; draw a route New York → Chicago → Denver → San Francisco; label "4 ZONES", "NOV 18 · 1883".
 ```
 
-The narration it was built on (`video-projects/example-time-zones/script.md`):
+The narration it was built on (the upstream example `example-time-zones`):
 
 > So on November eighteenth, eighteen eighty-three, they split the country into four time zones.
 
 ## What the agent builds
 
-Scene `zones` of `video-projects/example-time-zones/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `zones` of the upstream example `example-time-zones`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -122,7 +123,7 @@ Scene `zones` of `video-projects/example-time-zones/storyboard.json`, as the age
 
 ## Agent notes
 
-How Claude turns `[block: map-route]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: map-route]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Base map:** `tools/py tools/library/make_maps.py region <name> --box lon0,lat0,lon1,lat1 [--time-zones] --project <slug>` or `make_maps.py country <ISO3> --project <slug>` (Natural Earth, public domain); add it to the project's `build.json` so `build_example.py` can rebuild it.
 - **Waypoints:** `make_maps.py locate <map.png> --at lon,lat … --mapbox x,y,w` prints them in design px.

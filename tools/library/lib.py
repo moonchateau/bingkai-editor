@@ -33,7 +33,7 @@ PUBLIC = ROOT / "public"
 LIB = PUBLIC / "assets" / "library"
 CATALOG = LIB / "catalog.json"
 SCHEMA = "vox-asset-catalog/1"
-PY = [str(ROOT / "tools" / "py")]
+PY = [sys.executable, "-I"]  # the running interpreter: tools/py already chose the venv (works on Windows too)
 
 KINDS = ("photos", "engravings", "portraits", "documents", "maps", "cutouts", "textures", "marks", "sfx", "music",
          "footage", "data")

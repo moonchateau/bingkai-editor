@@ -36,8 +36,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: specimen-plate] A plate titled "DIAGRAM OF {SUBJECT}": {ENGRAVING} in the middle, a magnifier on {DETAIL}, labelled "{LABEL}"{; on "WORD" the label changes to "NEW LABEL"}.
@@ -49,14 +49,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: specimen-plate] A plate titled "DIAGRAM OF THE HIPPOCAMPUS": a 1909 brain section in the middle, a magnifier on the posterior hippocampus, labelled "larger in cab drivers"; on "longer" the label changes to "larger with every year at the wheel".
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > The back of the drivers' hippocampus, a region for memory and navigation, was larger. And the longer they had driven, the larger it was.
 
 ## What the agent builds
 
-Scene `plate` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `plate` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -148,7 +149,7 @@ Scene `plate` of `video-projects/example-cab-brain/storyboard.json`, as the agen
 
 ## Agent notes
 
-How Claude turns `[block: specimen-plate]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: specimen-plate]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Coordinates:** give `subject` x, y, w, h in the image's own aspect (the magnifier relies on it). The magnifier ring sits on the detail (design px = subject.x + image_x × w / image_width); the big circle (`bx`, `by`, `br`) in free space, usually upper right; labels below it with `from` on the detail.
 - **Storyboard:** `title`, `subject`, `backdrop` (a disc behind; false for none), `magnifier`, `labels[]` (`fig`, `lines`, `x`, `y`, `from`), `swap` (`subject` and/or `labels` change on event `swap`), `source`. Events `magnifier` on the part's name, `label0…3`, `swap`.

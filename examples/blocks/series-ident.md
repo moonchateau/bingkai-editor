@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: series-ident] Our series "{SERIES NAME}" with the tagline "{TAGLINE}", {card style | over the picture}, right after the question.
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: series-ident] Our series "Time Desk" with the tagline "How the world agreed on time", card style, right after the question.
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > (music only: the ident sits in a scripted pause after "So how did the whole world end up on one clock?")
 
 ## What the agent builds
 
-Scene `ident` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `ident` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -80,8 +81,8 @@ Scene `ident` of `video-projects/example-world-time/storyboard.json`, as the age
 
 ## Agent notes
 
-How Claude turns `[block: series-ident]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: series-ident]` into a scene (the `talking-head-edit` skill reads this section):
 
-- **Script:** put `[PAUSE 3–4]` after the thesis line so the ident has music alone.
+- **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): put `[PAUSE 3–4]` after the thesis line so the ident has music alone.
 - **Storyboard:** start on the thesis's last word (`{"word": "…", "edge": "end", "offset": 12}`); `title` (the user's own series name, sentence case), `tagline`, `style: "card"|"overPicture"`, `cardColor` (the look's accent: `#6B74DE` on `voxEarworm`), `holdSec`, `holeF`. A sting in `sfx[]` at the same anchor (`sub_boom` or `bass_hit`, `peak: true`), and on the NEXT scene `transitionIn: {"kind": "cut", "hole": 6}`.
 - **Never** a real channel's name or mark.

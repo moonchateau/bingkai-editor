@@ -1,20 +1,22 @@
 # Vox-style motion graphics — instruction system
 
-This guide tells you (a person or an AI agent) **exactly** how to build explainer animations in code that look like the reference material in `reference/`. Every number here was measured frame by frame from the references. The Remotion kit in `src/` implements it.
+This guide tells you (a person or an AI agent) **exactly** how graphics in the Vox look are built in code. In this
+editor they go on top of a talking-head video: cutaways that replace the speaker for a while, and overlays drawn over
+them. The numbers in docs 01–15 were measured frame by frame on reference videos by the upstream project
+([vox-style-animation](https://github.com/ilomon10/vox-style-animation)); its evidence folder (`analysis/`, per-video
+reports, frame citations, a cross-series coverage study of six official Vox videos) stays there and is cited as
+`analysis/…` in these docs and in code comments. Doc 16 holds this editor's own rules for talking-head videos.
 
-- Evidence: `analysis/*.md`. These are per-video reports with shot logs and frame citations. All **8,752 frames** of the original references were extracted and measured; see `analysis/README.md`.
-- Cross-series evidence: six more official Vox videos (≈ 68 min, 2019–2026: politics, science, Explain It To Me, Atlas, Almanac, a conversation) in `analysis/vox-sample/`, merged in `analysis/vox-framework-coverage.md` (what Vox does in general, what we cover, where our rules differ).
 - Tokens: `src/tokens/*`. Colours, easing curves, durations, fonts, type roles and finish presets are all code here, and this guide quotes them.
-- Components: `src/effects`, `src/collage`, `src/motion`, `src/transitions`, `src/type`, `src/explainer`, `src/audio` and `src/earworm`.
-- Whole videos: `src/studio` (storyboard engine) and `src/recipes` (scene recipes, listed in doc 14 §3).
+- Components: `src/effects`, `src/collage`, `src/motion`, `src/transitions`, `src/type`, `src/explainer`, `src/audio`, `src/earworm` and `src/scrapbook`.
+- The edit: `src/studio` (A-roll, storyboard engine) and `src/recipes` (cutaway recipes and overlays, listed in doc 14 §3.3 and §4).
 
-**Making a video from an idea?** Give the agent a one-line idea. It follows the `vox-video` skill (`.claude/skills/vox-video/SKILL.md`):
-1. research and script ([13](13-story-to-screen.md));
-2. scratch voice-over;
-3. licensed assets and music;
-4. storyboard, render and QA.
-
-You then record the voice-over, and the edit re-times itself to your recording ([14](14-production-pipeline.md)).
+**Editing a video?** Give the agent the raw recording and the script. It follows the `talking-head-edit` skill
+(`.claude/skills/talking-head-edit/SKILL.md`):
+1. rough cut: retakes, stutters, off-script talk and long pauses removed; you approve the cut;
+2. a visual plan from the edited transcript ([16](16-talking-head.md)); you approve it;
+3. licensed assets, music and SFX ([09](09-assets.md));
+4. storyboard, drafts and QA, final render ([14](14-production-pipeline.md)).
 
 ## The seven looks
 
@@ -79,22 +81,21 @@ Mixing is allowed per section: wrap each section in its own `<StyleProvider styl
 | 10 | [10-remotion-implementation.md](10-remotion-implementation.md) | architecture, component API, rendering at 1080p/4K, QA tooling |
 | 11 | [11-audio-sync.md](11-audio-sync.md) | **audio–visual sync**: word/stress/pause/beat anchors with measured frame offsets, captions and lyrics, music editing and mix, SFX, audio-reactive graphics, workflow |
 | 12 | [12-vox-earworm.md](12-vox-earworm.md) | the `voxEarworm` look: colour, type, layout, motion, transitions with sound, recipes, the asset library cut from the episode |
-| 13 | [13-story-to-screen.md](13-story-to-screen.md) | **idea → script → shots**: the Vox story arc, targets per minute, voice-over formulas, script markup, claim → recipe lookup, asset and music plans, a worked 60 s example |
-| 14 | [14-production-pipeline.md](14-production-pipeline.md) | **the pipeline**: commands from idea to final render, `storyboard.json` (word anchors, no frames, sync profiles), the recipes, publishing, re-timing to your own recording, licensing |
+| 13 | [13-story-to-screen.md](13-story-to-screen.md) | **script → shots** (written for narrated explainers; its claim → recipe lookup applies to any script): the Vox story arc, targets per minute, voice-over formulas, script markup, claim → recipe lookup, asset and music plans, a worked 60 s example |
+| 14 | [14-production-pipeline.md](14-production-pipeline.md) | **the pipeline**: commands from raw recording to final render, `edit.json` (the cut), `storyboard.json` (word anchors, no frames), the recipes and overlays, publishing, the validator |
 | 15 | [15-vox-scrapbook.md](15-vox-scrapbook.md) | the `voxScrapbook` look: devices with their measured timing, colour, type, layout, finish, sound and what is not built yet |
-| — | [../../analysis/vox-framework-coverage.md](../../analysis/vox-framework-coverage.md) | **cross-series coverage**: how Vox builds videos across six official videos (2019–26), the device frequency and coverage matrices, rule conflicts, ranked gaps and build specs |
+| 16 | [16-talking-head.md](16-talking-head.md) | **editing a talking head**: speaker share and pacing, the visual plan, which treatment for which line, cuts and jump cuts, sound levels, facts on screen, making it your channel's style |
 
 ## Quick start
 
 ```bash
-npm install
-npm run studio                                    # browse galleries, proof shots and storyboard projects
-tools/remotion-locked.sh render src/index.ts ProofPaperDesk out/paperdesk.mp4 --concurrency=2
-tools/remotion-locked.sh render src/index.ts ProofPaperDesk out/paperdesk-4k.mp4 --scale=2 --concurrency=2   # 4K
-tools/remotion-locked.sh render src/index.ts StoryboardVideo out/studio/<slug>.mp4 --props='{"project":"<slug>"}' --concurrency=2
+bash tools/setup.sh                                # once: node packages, Python tools, the kit assets
+npm run studio                                     # Remotion Studio: the Edit composition (props: {"project": "<slug>"})
+tools/py tools/edit/status.py <slug>               # where a project stands, and the next command
 ```
 
-`tools/remotion-locked.sh` runs `npx remotion …` under a machine-wide lock (`out/.render.lock`), so only one render or still runs at a time. This machine is low on memory. On a bigger machine, plain `npx remotion …` behaves the same.
+Renders go through `tools/edit/render.py`, which runs `tools/remotion-locked.sh` (`npx remotion …` under a machine-wide
+lock, so only one render or still runs at a time; concurrency from `tools/local.env`).
 
 ```tsx
 // a minimal shot in the Vox explainer style
@@ -114,72 +115,21 @@ tools/remotion-locked.sh render src/index.ts StoryboardVideo out/studio/<slug>.m
 </StyleProvider>
 ```
 
-## Production workflow (script → render)
+## Building a shot no recipe covers
 
-For narrated videos, the storyboard engine handles most of this ([14](14-production-pipeline.md)):
-- steps 1–3 become a `script.md` and a `storyboard.json` with one recipe per scene;
-- the engine does steps 5–6.
+The storyboard engine handles timing, sound and finish for every recipe ([14](14-production-pipeline.md)). For a shot
+no recipe covers, write a new recipe in `src/recipes/` (register it in `src/recipes/index.ts`) from the kit:
 
-Follow the steps by hand for a shot no recipe covers.
+1. **Beats.** Split the line it illustrates into clauses; each clause is one visual beat (about 1 s, 2–3 words). Mark the beats that need emphasis: a push-in, a highlight or a ring.
+2. **Objects.** Decide what object carries each beat (print, slip, tape label, card) and which transition wraps each cut (07). Start from the nearest template in 08.
+3. **Assets.** Public-domain or CC0 imagery (09), cut out, with provenance, at ≥ 2× resolution.
+4. **Build.** A `CameraRig` inside the recipe, the world in design px, every animation from tokens, events read with `ev(ctx, "<id>", default)`.
+5. **QA.** Stills at the beats (`tools/edit/render.py <slug> --still <sec>`), the checklist in 01, consecutive frames for stepping.
 
-1. **Script to beats.** Split the narration into clauses; each clause is one visual beat (about 1 s, 2–3 words). Mark the beats that need emphasis: a push-in, a highlight or a ring.
-2. **Beats to shots.** Group 1–4 beats per shot, aiming for the style's median shot length. Decide what object carries each beat (print, slip, tape label, card) and which transition wraps each cut (07).
-3. **Pick recipes.** Most shots are one of the templates in 08. Copy its timeline.
-4. **Assets.** Source public-domain or CC0 imagery (09). Cut it out, keep provenance and stay at ≥ 2× resolution.
-5. **Build.** One `<Sequence>` (or `<Shot>`) per shot. Put a `CameraRig` inside it, author the world in design px, and drive every animation from tokens.
-6. **Finish.** Wrap the whole film in `<FilmFinish>` with the style preset.
-7. **QA.** Render stills at beat peaks, then compare them with a reference frame using `tools/py tools/analysis/compare.py <ref> <render>`. Check palette ΔE, grain and levels, and run the checklist in 01. Check stepping by rendering consecutive frames.
+## Verification
 
-## Verification: does the guide reproduce the look?
-
-Four proof compositions (`src/proof/`) rebuild reference moments from the kit and public-domain assets only. Each was scored against the matching reference frame with `tools/analysis/compare.py`. Palette ΔE is CIELAB, weighted by colour share: < 6 is close, < 3 is near-identical.
-
-| Proof | Beats compared → palette ΔE | Report |
-|---|---|---|
-| `ProofEditorial` (15 s) | title + highlighter 2.0 · erase 2.1 · headline 2.5 · final clipping 2.3 | `analysis/compare/proof-editorial.md` |
-| `ProofDarkCollage` (15.5 s) | title 5.1 · parlour 4.1 · bats + lightning 4.6 · end title 1.8 | `analysis/compare/proof-darkcollage.md` |
-| `ProofVoxExplainer` (17 s) | title 3.8 · concept 3.8 · "??" 3.3 · inset 5.5 · document 7.0 | `analysis/compare/proof-vox.md` |
-| `ProofPaperDesk` (22 s) | year card 2.2 · footage + caption 4.2 · quote card 5.0 · product card 5.5 · desk flyover 8.3 · callout 14.2 | `analysis/compare/proof-paperdesk.md` |
-
-**Sync proofs (`ProofEarworm`, `ProofEarwormB`, `…C`, `…D`; private).** The whole *Earworm* episode (153.7 s) was rebuilt shot for shot with the kit, in four segments, each on the episode's own soundtrack. Each was then measured with the same detectors as the reference.
-- The picture is generated art and CC0 stand-ins.
-- The only reference pixels are the interview windows in B and D.
-
-| Proof | Segment | Hard cuts on the reference frame | Events within ±1 f / ±2 f | Mean \|Δ\| | Report (`analysis/compare/`) |
-|---|---|---|---|---|---|
-| `ProofEarworm` | A · 0–31.6 s | 2 of 2 | 93 % / **100 %** (n = 30) | 0.3 f | `proof-earworm.md` |
-| `ProofEarwormB` | B · 31.6–69.6 s | 3 of 3 | 58 % / **88 %** (n = 43) | 1.3 f | `proof-earworm-B.md` |
-| `ProofEarwormC` | C · 69.6–111.3 s | 4 of 4, plus the drop's restart | 78 % / **84 %** (n = 32) | median 0 f | `proof-earworm-C.md` |
-| `ProofEarwormD` | D · 111.3–153.7 s | 5 of 6 (the sixth is a dark-on-dark cut below the detector's threshold on ours) | 69 % / **77 %** (n = 71) | 1.5 f | `proof-earworm-D.md` |
-
-**The target was 90 % within ±2 f. A met it; B, C and D did not.** The misses come from four sources; cuts and word-anchored pops are not among them:
-- **The middle and tail of long camera moves.** C's crane half-travel is −12 f. D's pull-back landing and recap settle are −14 / −10 f. The stand-in objects differ, and our eases finish earlier.
-- **Settle tails.** C's microphone pendulum is −8 f.
-- **Moves that start before the logged beat.** D's record drop is +8 f and its roll +6 f.
-- **Detector artefacts.** These are the flickering white letters in B (±4–6 f), plus the randomised spectrum bursts and the thin kick scope in D.
-
-Karaoke captions in A have a mean error of 2.0 f; the reference itself scatters ±3.5 f. The open item is re-fitting the eases of long moves to the reference's frame-difference profile.
-
-These proofs play copyrighted audio, so they are study-only.
-
-**End-to-end pipeline proofs.** These are the maintainer's builds, measured and kept in the maintainer's archive,
-not in the repository:
-- a 71.8 s daylight-saving explainer built from one line by the `vox-video` skill alone;
-  - 12 sourced facts.
-  - 17 scenes from 9 recipes.
-  - All 14 keyword cuts land within ±1 f of their word onsets.
-  - Palette ΔE against *Earworm* frames: 1.8–2.8.
-- a 35.6 s filibuster test that re-times between a scratch voice-over and a slower second read without touching the
-  storyboard.
-
-The repository ships **`video-projects/example-time-zones`**, text only; `npm run example` rebuilds and renders it. It
-has 7 scenes from 5 recipes, all assets come from the shared catalog, and the map is rendered from Natural Earth.
-
-What drives the remaining distance is **content, not style**:
-- different photos: B/W 1913 factory photos vs. the reference's pale colour shots, which explains the callout's 14.2;
-- line-art furniture engravings vs. photographic furniture;
-- a gold-printed 1908 ad vs. a grey journal page.
-
-Stepping (12 drawings/s), easing, layout, type and finish were verified frame by frame in each proof.
-
-**Note on grain.** The references are H.264 at 2–5 Mbps, which removes the finest texture. A lossless render of the same scene measures about 1.3–3× more high-frequency "grain" until it is encoded the same way. Judge grain on encoded output.
+The upstream project rebuilt reference moments from the kit and public-domain assets only, and scored them against the
+reference frames: palette ΔE (CIELAB, weighted by colour share) of 1.8–8.3 on all beats but one (14.2, where the photo differs) of four still-image proofs, and
+word-anchored cuts and pops within ±2 frames on 77–100 % of the events of four sync proofs of the *Earworm* episode.
+The proofs, their reports and the comparison tools are in the upstream repository; this editor keeps the kit they
+verified.

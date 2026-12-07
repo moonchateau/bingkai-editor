@@ -206,7 +206,7 @@ Visualizer palette: core `#8A92DB`, body `#414AA6`, glow `#2A3293`.
 4. **Write a cue sheet:** for every visual key, `{anchor, offset}` from §2–§4.
 5. Build with `useCues` + `cueFrame({cues, word, edge, offset})` / `snapToEighth`. Mix with `Narration`, `MusicBed`, `SongExcerpt`, `Sfx` and use the §5 recipes.
 6. **Verify on your render.**
-   - Add the MP4 to `tools/analysis/sources.json`.
+   - Add the MP4 to the upstream project's `tools/analysis/sources.json`.
    - Run `frame_metrics.py`, `shots.py`, `tools/audio/audio_features.py` and `tools/audio/av_timeline.py`.
    - Read the timelines: every cut and pop should sit on its intended word or beat at the offsets above.
    - `tools/audio/av_sync.py <id>` prints the offset statistics.

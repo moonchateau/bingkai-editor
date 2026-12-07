@@ -19,8 +19,6 @@ Do not add dependencies without saying so in your handoff.
 | `src/motion/`, `src/transitions/` | camera, entrances/exits, puppetry, shot head/tail transitions |
 | `src/type/` | text treatments: highlight box, highlighter, title rise, typewriter, captions, boil |
 | `src/explainer/` | annotations & data: draw-on strokes, rings, arrows, insets, charts, map routes |
-| `src/gallery/<X>Gallery.tsx` | each area's visual test bench (registered in `src/Root.tsx`) |
-| `src/proof/` | proof shots that recreate reference moments |
 
 `src/Root.tsx`, `src/lib/*`, `src/tokens/*` are edited only by the lead. If you need a token or lib
 change, put a local constant in your file and list the proposed change in your handoff.

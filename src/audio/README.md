@@ -3,7 +3,6 @@
 Pipeline: `tools/audio/make_cues.py <file> --name X --fps 25 [--no-words | --words-json w.json]` ->
 `public/audio/X.cues.json` -> `useCues("X")` -> helpers / components. Words need
 `tools/.venv/bin/python` (faster-whisper); `--no-words` runs on plain python3 + numpy.
-Demo: `python3 -I tools/audio/make_demo_track.py` (procedural wav + stems + fake words).
 
 All placeholder numbers live in `defaults.ts` (`// TODO measured:`).
 

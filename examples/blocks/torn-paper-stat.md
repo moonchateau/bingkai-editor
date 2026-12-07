@@ -35,8 +35,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: torn-paper-stat] {NUMBER} {UNIT} on a paper scrap, "{CONTEXT}" on a grey strip, "{PAYOFF}" on kraft{, over a picture of SUBJECT | over COLOUR paper}.
@@ -48,14 +48,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: torn-paper-stat] 25,000 streets on a paper scrap, "within six miles of Charing Cross" on a grey strip, "BY HEART" on kraft, over an 1890 map of London.
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > It covers about twenty-five thousand streets, all within six miles of Charing Cross.
 
 ## What the agent builds
 
-Scene `trainees` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `trainees` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -107,7 +108,7 @@ Scene `trainees` of `video-projects/example-cab-brain/storyboard.json`, as the a
 
 ## Agent notes
 
-How Claude turns `[block: torn-paper-stat]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: torn-paper-stat]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** the number and the context come from `RESEARCH.md`. The payoff may be unspoken (the reference shows it before the word) but it must still be true.
 - **Storyboard:** `value` (as it reads: "25,000"), `unit`, `context`, `payoff` (caps), `image` (a full-frame picture in a paper mat, e.g. a map) or `ground`, `source`. Events `value` on the number's first word, `context`, `payoff` (kind `object`). Long lines shrink to fit one line.

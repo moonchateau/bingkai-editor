@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "storyboard.schema.json",
-  "title": "Storyboard",
-  "description": "A whole video as data. Frames never appear: every time is a spoken word (+ offset in frames), a scene id, or seconds (music-only passages).",
+  "title": "storyboard.json (talking-head edit, version 2)",
+  "description": "The visual edit of a talking-head video: the A-roll (edit.json) is the base, scenes are full-frame cutaways, overlays are graphics over the picture. Times are spoken words of the edited A-roll, segment ids, scene ids or seconds; never frames. See src/studio/types.ts.",
   "type": "object",
   "required": [
     "version",
@@ -15,7 +15,7 @@
       "type": "string"
     },
     "version": {
-      "const": 1
+      "const": 2
     },
     "title": {
       "type": "string"
@@ -23,65 +23,8 @@
     "fps": {
       "type": "number",
       "minimum": 12,
-      "maximum": 60
-    },
-    "format": {
-      "enum": [
-        "landscape",
-        "short"
-      ],
-      "description": "landscape (default, 1920x1080 design canvas) or short (YouTube Shorts 9:16, 1080x1920; --scale=2 renders 2160x3840). Portrait recipes (Short*) get the 1080x1920 design space, landscape recipes a letterboxed band"
-    },
-    "captions": {
-      "description": "burned-in karaoke captions built from the voice cue words (src/studio/ShortCaptions.tsx); true = bottom",
-      "oneOf": [
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "pos": {
-              "enum": [
-                "bottom",
-                "seam",
-                "split"
-              ],
-              "description": "bottom = full-frame shots (block centre y 1688); seam = two-up shots (y 1010); split = old name of seam"
-            },
-            "replace": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              },
-              "description": "spoken phrase -> display text (multi-word, case-insensitive), e.g. {\"thirty-nine\": \"39\", \"twenty nineteen\": \"2019\"}; one karaoke box covers the replaced token"
-            }
-          }
-        }
-      ]
-    },
-    "shortBand": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "scale": {
-          "type": "number",
-          "minimum": 0.3,
-          "maximum": 1.2,
-          "description": "format short: landscape recipes render as a centred band at this scale of the 1080-wide frame (default 0.63 -> 1210x680)"
-        }
-      }
-    },
-    "debug": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "safeArea": {
-          "type": "boolean",
-          "description": "draw the YouTube Shorts UI zones as translucent boxes (QA stills only)"
-        }
-      }
+      "maximum": 60,
+      "description": "= the project fps (the camera's frame rate)"
     },
     "look": {
       "enum": [
@@ -96,22 +39,62 @@
     },
     "profile": {
       "enum": [
+        "talking",
         "earworm",
         "standard",
         "scrapbook"
       ],
-      "description": "sync + mix defaults (src/audio/profiles.ts); default: voxEarworm / no look -> earworm, any other look -> standard"
+      "description": "sync + mix defaults (src/audio/profiles.ts); default talking"
     },
-    "vo": {
+    "aroll": {
       "type": "object",
       "additionalProperties": false,
+      "description": "project-wide treatment of the speaker (src/studio/aroll.tsx)",
       "properties": {
-        "gainDb": {
-          "type": "number"
+        "face": {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "description": "face centre in the camera frame, 0..1 (default 0.5, 0.4)"
         },
-        "leadSec": {
+        "punch": {
           "type": "number",
-          "minimum": 0
+          "minimum": 1,
+          "maximum": 2,
+          "description": "punch-in zoom (default 1.15)"
+        },
+        "jumpCuts": {
+          "enum": [
+            "alternate",
+            "none"
+          ],
+          "description": "alternate full / punch at every jump cut (default alternate)"
+        },
+        "finish": {
+          "enum": [
+            "none",
+            "grain"
+          ],
+          "description": "film finish on the speaker (default none)"
+        },
+        "gainDb": {
+          "type": "number",
+          "description": "A-roll level, dB (default 0)"
         }
       }
     },
@@ -129,39 +112,26 @@
     },
     "scenes": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "$ref": "#/$defs/scene"
-      }
+      },
+      "description": "full-frame cutaways in time order; the speaker fills every gap"
+    },
+    "overlays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/overlay"
+      },
+      "description": "graphics over the picture (src/recipes/overlay/)"
     },
     "end": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "scene": {
-          "type": "string"
-        },
         "tailSec": {
           "type": "number",
-          "minimum": 0
-        }
-      }
-    },
-    "anchors": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "anchor"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "anchor": {
-            "type": "string"
-          }
+          "minimum": 0,
+          "description": "seconds after the A-roll (an end card goes here); default 0"
         }
       }
     }
@@ -218,6 +188,11 @@
                 "beat",
                 "eighth"
               ]
+            },
+            "ctx": {
+              "type": "string",
+              "minLength": 1,
+              "description": "consecutive spoken words containing `word`: pins the occurrence"
             }
           }
         },
@@ -279,6 +254,37 @@
           "properties": {
             "end": {
               "const": true
+            },
+            "offset": {
+              "type": "number"
+            },
+            "kind": {
+              "$ref": "#/$defs/kind"
+            },
+            "snap": {
+              "enum": [
+                "beat",
+                "eighth"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "seg"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "seg": {
+              "type": "string",
+              "description": "edit.json segment id, or $end (end of the A-roll)"
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
             },
             "offset": {
               "type": "number"
@@ -356,6 +362,7 @@
         },
         "recipe": {
           "enum": [
+            "TalkingHead",
             "ColdOpenYear",
             "KeywordCut",
             "PhotoCollageUnfold",
@@ -375,14 +382,7 @@
             "PaperStat",
             "StampedStat",
             "SpecimenCompare",
-            "SpecimenInterview",
-            "ShortHook",
-            "ShortPhoto",
-            "ShortDocument",
-            "ShortTimeline",
-            "ShortSteps",
-            "ShortQuote",
-            "ShortEnd"
+            "SpecimenInterview"
           ]
         },
         "start": {
@@ -431,14 +431,6 @@
         "burst": {
           "type": "boolean",
           "description": "declared montage burst: cut into this scene may be 3 f after the previous cut (standard profile)"
-        },
-        "captionPos": {
-          "enum": [
-            "bottom",
-            "seam",
-            "split"
-          ],
-          "description": "short format with captions: caption position for this scene (bottom = full frame, seam = two-up; split = old name of seam; default: the storyboard's captions.pos, bottom)"
         }
       }
     },
@@ -535,7 +527,68 @@
         "peakSec": {
           "type": "number",
           "minimum": 0,
-          "description": "seconds from clip start to its peak (filled by publish_project.py from the clip's .json sidecar)"
+          "description": "seconds from clip start to its peak (filled by tools/edit/publish.py from the clip's .json sidecar)"
+        }
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "required": [
+        "id",
+        "recipe",
+        "start"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "recipe": {
+          "enum": [
+            "LowerThird",
+            "KeywordPop",
+            "PhotoPop",
+            "BulletList",
+            "ChapterTag"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/anchor"
+        },
+        "end": {
+          "$ref": "#/$defs/anchor"
+        },
+        "props": {
+          "type": "object"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "at": {
+                "$ref": "#/$defs/anchor"
+              },
+              "until": {
+                "$ref": "#/$defs/anchor"
+              },
+              "kind": {
+                "$ref": "#/$defs/kind"
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string"
         }
       }
     }

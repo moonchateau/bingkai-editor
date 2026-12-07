@@ -6,9 +6,17 @@ This is the **editorial layer** of the framework. It answers four questions befo
 - which picture carries each claim;
 - which sound sits under it.
 
-Every rule below was measured on the Vox *Earworm* episode "Quiet Storm" (153.7 s): see `analysis/earworm-editorial.md`, cited as **E** with its section number. Timing in frames comes from `11-audio-sync.md`; the look comes from `12-vox-earworm.md`. The storyboard engine, the commands and the recipe props are in `14-production-pipeline.md`. The agent playbook that runs the whole chain is `.claude/skills/vox-video/SKILL.md`.
+> **In this editor.** This doc was written upstream for narrated explainers built from a one-line idea, with a
+> scratch voice-over. Here the script is the user's and the voice is their recording, so the agent does not write or
+> restructure the script. What applies to a talking-head edit: **§7** (which picture carries which claim: the basis of
+> doc 16 §3), **§8** (the asset shopping list), **§9** (the music plan), and §0/§4 as a way to read the script's
+> structure when planning chapters. §2–§6 and §10–§11 describe the upstream idea-to-script workflow; the tools they name
+> (`tools/voice/`, `tools/studio/`) are not part of this editor. When the user asks for help with a script before
+> recording, §2–§5 are still good advice.
 
-The script markup in §6 is the one parsed by `tools/voice/script_markup.py`. The recipe names in §7 are the ones in `src/recipes/index.ts` and `src/studio/storyboard.schema.json`.
+Every rule below was measured on the Vox *Earworm* episode "Quiet Storm" (153.7 s): see `analysis/earworm-editorial.md` (upstream), cited as **E** with its section number. Timing in frames comes from `11-audio-sync.md`; the look comes from `12-vox-earworm.md`. The edit, the commands and the recipe props are in `14-production-pipeline.md`; the talking-head rules in `16-talking-head.md`. The agent playbook is `.claude/skills/talking-head-edit/SKILL.md`.
+
+The recipe names in §7 are the ones in `src/recipes/index.ts` and `src/studio/storyboard.schema.json`.
 
 ## 0 · The model in twelve rules
 
@@ -520,7 +528,7 @@ One row per asset, written from the shot plan (`SHOTLIST.md`):
 - **Budget.** ≈ 15 compositions per minute means 15–25 cut-outs per minute; a collage build uses 4–14 pieces. Re-use earlier props in the payoff recap: they are free and they *are* the recap.
 - **Sources** (doc 09; skill step 4), in this order:
   1. user files;
-  2. pieces cut from the user's reference (`assets/ref/<id>/`, the `vox-reference` skill; publishable only when the user owns it);
+  2. pieces cut from the user's reference (publishable only when the user owns it);
   3. the shared catalog: `tools/py tools/library/search.py "<words>"` → `kit:assets/library/…` (PD/CC0 photos, engravings,
      documents, maps, cut-outs, marks, textures, footage);
   4. `tools/source/source_images.py` (Commons PD/CC, NASA, Smithsonian, US-government works), then add the good PD/CC0

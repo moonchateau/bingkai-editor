@@ -35,8 +35,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: document-highlight] Show {DOCUMENT}; highlight {PASSAGE} on "{WORD}" and ring {PARTS} as they are named.
@@ -48,14 +48,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: document-highlight] Show the 1883 standard railway time map; highlight its title on "adopted" and ring the four zone clocks as they are named.
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > In eighteen eighty-three, American railroads adopted four zones: Pacific, Mountain, Central and Eastern.
 
 ## What the agent builds
 
-Scene `map1883` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `map1883` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -132,7 +133,7 @@ Scene `map1883` of `video-projects/example-world-time/storyboard.json`, as the a
 
 ## Agent notes
 
-How Claude turns `[block: document-highlight]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: document-highlight]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Coordinates:** `box` places the page (design px, the scan's aspect). Highlights and rings are in design px: `box.x + page_x × box.w / image_width` (same for y). Look at the scan first and measure the passages.
 - **Storyboard:** `src`, `box`, `highlights[{x, y, w, h, at}]` (kind `highlight`), `rings[{cx, cy, rx, ry, at}]` (the word that names each part), `source` (the publication, bottom-left: keep it clear of the page). Text pages also take `readAlong`, `isolate` and `push` (doc 14 §3).

@@ -6,7 +6,7 @@ The written material of this repository is licensed under the
 
 - the style guide (`docs/`);
 - the analysis reports and their tables (`analysis/**/*.md`, `analysis/metrics/`, `analysis/palettes/`, `analysis/audio/*_features.csv`, `analysis/audio/*_rhythm.json`);
-- the skills and their reference files (`.claude/skills/`, `plugin/skills/`);
+- the skills and their reference files (`.claude/skills/`);
 - the README, CONTRIBUTING and the other Markdown guides.
 
 Attribution: "Vox-style animation framework, by ilomon10 and contributors,

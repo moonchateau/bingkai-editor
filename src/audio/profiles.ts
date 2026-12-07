@@ -7,7 +7,7 @@ import { AUDIO_DEFAULTS, SYNC } from "./defaults";
  * ≈ 6 f, an unducked bed ≈ 9 dB under the voice, sparse foley and paper swooshes on picture events (≈ 2–3 per minute).
  * Frame values are @25 fps (scale with fps/25, as SYNC); gains are dB. Positive offsets = picture AFTER the anchor.
  */
-export type ProfileName = "earworm" | "standard" | "scrapbook";
+export type ProfileName = "earworm" | "standard" | "scrapbook" | "talking";
 /** event kinds a profile can offset (mirror of EventKind in src/studio/types.ts) */
 export type ProfileKind =
   | "cut" | "phrase" | "object" | "text" | "pop" | "title" | "caption" | "lyric" | "name" | "exit" | "highlight" | "lowerThird";
@@ -61,6 +61,11 @@ export const SYNC_PROFILES: Record<ProfileName, SyncProfile> = {
     kindOffsetF: { ...kindOffsetF, phrase: -6 }, defaultCutKind: "phrase", cueAfterCutF: 0,
     holeMinF: 5, holeMaxF: 29, minCutGapF: 6, burstMinCutGapF: 3,
   },
+  // talking head (the default of this editor): cutaways and graphics lead the phrase they illustrate, like `standard`
+  talking: {
+    kindOffsetF, defaultCutKind: "phrase", cueAfterCutF: 3,
+    holeMinF: 5, holeMaxF: 29, minCutGapF: 6, burstMinCutGapF: 3,
+  },
 };
 
 export const MIX_PROFILES: Record<ProfileName, MixProfile> = {
@@ -68,12 +73,14 @@ export const MIX_PROFILES: Record<ProfileName, MixProfile> = {
   standard: { bedRide: false, bedGainDb: -13, sfxPerMin: 1.5, maxBoundariesPerMin: 2, transitionSfx: false },
   // no ducking (median duck +0.2 dB), voice 9 dB above the bed; 2.1 likely SFX/min + structural swells; 5 cues in 4.3 min
   scrapbook: { bedRide: false, bedGainDb: -9, sfxPerMin: 3, maxBoundariesPerMin: 2, transitionSfx: true },
+  // talking head: the speaker is on camera for most of the video, so the bed sits well under the voice and is ridden
+  // down further while they speak; a sound on most graphic entrances and cutaways (about 3 per minute)
+  talking: { bedRide: true, bedGainDb: -16, sfxPerMin: 3, maxBoundariesPerMin: 2, transitionSfx: true },
 };
 
-/** profile of a storyboard: the explicit field, else voxEarworm / no look -> earworm, voxScrapbook -> scrapbook, any other
- *  (also an unknown) look -> standard */
-export const profileOf = (profile: ProfileName | undefined, look: string | undefined): ProfileName =>
-  profile ?? (look === undefined || look === "voxEarworm" ? "earworm" : look === "voxScrapbook" ? "scrapbook" : "standard");
+/** profile of a storyboard: the explicit field, else `talking` (this editor cuts talking-head videos; the look only
+ *  changes the picture) */
+export const profileOf = (profile: ProfileName | undefined, _look?: string): ProfileName => profile ?? "talking";
 
 /**
  * Bed defaults of a music entry: fills only what the entry leaves unset, and only for `standard` (earworm keeps the

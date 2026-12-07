@@ -14,7 +14,7 @@ This folder is the library of free assets for every video made with the framewor
 tools/py tools/library/search.py "telephone operators"            # find (✓ = on disk, ↓ = fetch first)
 tools/py tools/library/search.py map --kind maps --fetch          # find and download
 tools/py tools/library/fetch.py --ids photo-blue-marble-1972      # download by id
-tools/py tools/library/fetch.py --for-project <slug>              # everything a storyboard uses (publish_project.py does this)
+tools/py tools/library/fetch.py --for-project <slug>              # everything a storyboard uses (tools/edit/publish.py does this)
 tools/py tools/library/fetch.py --pack core                       # the kit pack (setup.sh does this)
 ```
 

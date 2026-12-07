@@ -3,7 +3,7 @@
  "about": "Catalog-only asset library. Each entry tells tools/library/fetch.py where the file comes from (its source, a seeded generator, a script, or this repository's release) and how to check it. Paths are relative to public/; use them in storyboards as kit:<path>. Add entries with tools/library/add.py only.",
  "release": "https://github.com/ilomon10/vox-style-animation/releases/download/library-v1",
  "packs": {
-  "core": "the kit pack: test images and cut-outs of the proofs and galleries, textures, the procedural SFX kit, demo audio"
+  "core": "the kit pack: test images and cut-outs, textures, the procedural SFX kit"
  },
  "assets": [
   {
@@ -12479,35 +12479,6 @@
    ]
   },
   {
-   "id": "demo-whoosh",
-   "kind": "sfx",
-   "path": "audio/demo_whoosh.wav",
-   "title": "Demo whoosh",
-   "tags": [
-    "demo",
-    "whoosh",
-    "sfx"
-   ],
-   "license": "cc0",
-   "license_name": "CC0 1.0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "source": {
-    "site": "this repository (procedural, seeded)"
-   },
-   "build": {
-    "from": "generate",
-    "cmd": "tools/audio/make_demo_track.py"
-   },
-   "packs": [
-    "core"
-   ],
-   "file": {
-    "bytes": 1824044,
-    "sha256": "bfb62863c73f3cbd27480f20e75e3bd2253095f44600d628aef75d7af63a2cae",
-    "duration_s": 19.0
-   }
-  },
-  {
    "id": "sfx-bass-hit",
    "kind": "sfx",
    "path": "audio/sfx/bass_hit.wav",
@@ -13538,36 +13509,6 @@
    }
   },
   {
-   "id": "demo-bed",
-   "kind": "music",
-   "path": "audio/demo_music.wav",
-   "title": "Demo bed: 85 BPM kick, bass and hats",
-   "tags": [
-    "demo",
-    "bed",
-    "85 bpm",
-    "drums"
-   ],
-   "license": "cc0",
-   "license_name": "CC0 1.0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "source": {
-    "site": "this repository (procedural, seeded)"
-   },
-   "build": {
-    "from": "generate",
-    "cmd": "tools/audio/make_demo_track.py"
-   },
-   "packs": [
-    "core"
-   ],
-   "file": {
-    "bytes": 1824044,
-    "sha256": "16e446e87c0f47bd63d12379fa5a4ff7a623fc515d1cb6b5ff3cc9faefdd7ea1",
-    "duration_s": 19.0
-   }
-  },
-  {
    "id": "film-nyc-aerial-skyline-1946",
    "kind": "footage",
    "path": "assets/library/footage/cities/film-nyc-aerial-skyline-1946.mp4",
@@ -14131,64 +14072,6 @@
    "file": {
     "bytes": 3083490,
     "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
-   }
-  },
-  {
-   "id": "demo-mix",
-   "kind": "data",
-   "path": "audio/demo.wav",
-   "title": "Demo mix for AudioSyncGallery: 85 BPM bed + noise 'narration' + whoosh",
-   "tags": [
-    "demo",
-    "test",
-    "sync"
-   ],
-   "license": "cc0",
-   "license_name": "CC0 1.0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "source": {
-    "site": "this repository (procedural, seeded)"
-   },
-   "build": {
-    "from": "generate",
-    "cmd": "tools/audio/make_demo_track.py"
-   },
-   "packs": [
-    "core"
-   ],
-   "file": {
-    "bytes": 1824044,
-    "sha256": "f5ab51203cdb752fcdf5a4ef9238c9044622bb0ff54ab84c9f6b2de990cf921c",
-    "duration_s": 19.0
-   }
-  },
-  {
-   "id": "demo-narration",
-   "kind": "data",
-   "path": "audio/demo_narration.wav",
-   "title": "Demo 'narration': band-limited noise syllables",
-   "tags": [
-    "demo",
-    "test",
-    "narration"
-   ],
-   "license": "cc0",
-   "license_name": "CC0 1.0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "source": {
-    "site": "this repository (procedural, seeded)"
-   },
-   "build": {
-    "from": "generate",
-    "cmd": "tools/audio/make_demo_track.py"
-   },
-   "packs": [
-    "core"
-   ],
-   "file": {
-    "bytes": 1824044,
-    "sha256": "8a504e7cfcca41b611d2fd2130348b89ea7980aaf8a352cbdec095fd4a63273a",
-    "duration_s": 19.0
    }
   }
  ]

@@ -3,7 +3,7 @@
 
   tools/py tools/doctor.py            # full check (hashes the kit asset pack)
   tools/py tools/doctor.py --quick    # fast (what the skills run first)
-  tools/py tools/doctor.py --render   # also render one still frame through the render lock (about a minute)
+  tools/py tools/doctor.py --render   # also run the whole pipeline on generated test footage (a few minutes)
   tools/py tools/doctor.py --json
 
 Exit code 1 when something REQUIRED is missing; the fix is printed next to it (usually: bash tools/setup.sh).
@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "library"))
+sys.path.insert(1, str(ROOT / "tools" / "edit"))
 results: list[dict] = []
 
 
@@ -47,14 +48,16 @@ def main() -> int:
     # python + packages
     v = sys.version_info
     in_venv = Path(sys.prefix).resolve() == (ROOT / "tools" / ".venv").resolve()
+    if sys.platform == "win32":  # Windows consoles: print UTF-8
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     add("python", "ok" if v >= (3, 10) else "fail", f"{v.major}.{v.minor}.{v.micro}{' (tools/.venv)' if in_venv else ' (system, not tools/.venv)'}",
         "" if v >= (3, 10) else "install Python 3.10+")
     if not in_venv:
         add("venv", "warn", "tools/.venv is missing: tools fall back to the system python", SETUP)
     groups = [("core packages", ["numpy", "PIL", "requests", "jsonschema"], "fail"),
-              ("voice packages", ["faster_whisper", "kokoro_onnx", "soundfile", "scipy"], "warn"),
+              ("transcription", ["faster_whisper"], "fail"),
               ("cut-out packages", ["rembg", "contourpy"], "warn"),
-              ("reference download", ["yt_dlp"], "warn")]
+              ("clip download", ["yt_dlp"], "warn")]
     for name, mods, sev in groups:
         miss = [m for m in mods if importlib.util.find_spec(m) is None]
         add(name, "ok" if not miss else sev, "all present" if not miss else "missing " + ", ".join(miss), "" if not miss else SETUP)
@@ -70,16 +73,16 @@ def main() -> int:
     add("remotion", "ok" if have == want else "fail", f"{have or 'not installed'} (package.json: {want})", "" if have == want else "npm ci")
 
     # programs
-    for prog, sev, why in [("ffmpeg", "fail", "audio/video"), ("ffprobe", "fail", "audio/video"), ("magick", "fail", "ImageMagick 7: cut-outs, sheets"),
-                           ("git", "warn", "updates"), ("pdftoppm", "warn", "PDF documents"), ("flock", "ok", "render lock (Python fallback otherwise)")]:
+    for prog, sev, why in [("ffmpeg", "fail", "audio/video"), ("ffprobe", "fail", "audio/video"), ("bash", "fail", "tools/*.sh (Git Bash on Windows)"),
+                           ("magick", "warn", "ImageMagick 7: some kit cut-outs"), ("git", "warn", "updates"), ("pdftoppm", "warn", "PDF documents")]:
         p = shutil.which(prog)
+        if prog == "bash" and not p:
+            try:
+                from common import bash as find_bash  # Git for Windows' bash when cmd.exe / npm has none on PATH
+                p = find_bash()
+            except SystemExit:
+                p = None
         add(prog, "ok" if p else sev, why + ("" if p else " - not found"), "" if p else ("see bash tools/setup.sh --check" if sev != "ok" else ""))
-
-    # models
-    mdir = ROOT / "tools" / "voice" / "models"
-    have_models = all((mdir / f).exists() for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"))
-    add("voice model", "ok" if have_models else "warn", "Kokoro-82M present" if have_models else "missing: no scratch voice-over (recording your own still works)",
-        "" if have_models else SETUP)
 
     # settings
     env = ROOT / "tools" / "local.env"
@@ -97,7 +100,9 @@ def main() -> int:
             ok, how = L.verify(L.local(x), x.get("file"), quick=a.quick)
             if not ok:
                 # AI cut-outs come from the repository's release (or a local rembg rebuild): missing ones only warn
-                (soft if x.get("build", {}).get("from") == "release" else bad).append(f"{x['path']} ({how})")
+                # (and those built with ImageMagick when it is not installed: only some cutaway recipes' defaults use them)
+                needs_magick = "magick" in json.dumps(x.get("build", {})) and not shutil.which("magick")
+                (soft if x.get("build", {}).get("from") == "release" or needs_magick else bad).append(f"{x['path']} ({how})")
         add("asset catalog", "ok", f"{len(cat['assets'])} entries")
         n_ok = len(core) - len(bad) - len(soft)
         add("kit asset pack", "fail" if bad else "warn" if soft else "ok",
@@ -108,16 +113,13 @@ def main() -> int:
 
     # disk
     free = shutil.disk_usage(ROOT).free / 2**30
-    add("disk space", "ok" if free >= 5 else "warn", f"{free:.0f} GB free", "" if free >= 5 else "renders and references need several GB")
+    add("disk space", "ok" if free >= 20 else "warn", f"{free:.0f} GB free", "" if free >= 20 else "conformed A-rolls, caches and renders of a long video need 10-20 GB")
 
     if a.render:
-        out = ROOT / "out" / "doctor" / "smoke.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([str(ROOT / "tools" / "remotion-locked.sh"), "still", "src/index.ts", "ProofVoxExplainer", str(out), "--frame=60"],
-                           cwd=ROOT, capture_output=True, text=True)
-        add("smoke render", "ok" if r.returncode == 0 and out.exists() else "fail",
-            str(out.relative_to(ROOT)) if r.returncode == 0 else (r.stderr or r.stdout).strip().splitlines()[-1:][0][:160] if (r.stderr or r.stdout) else "failed",
-            "" if r.returncode == 0 else "read the error above; then bash tools/setup.sh")
+        from common import bash as find_bash
+        r = subprocess.run([find_bash(), str(ROOT / "tools" / "dev" / "smoke_test.sh")], cwd=ROOT, capture_output=True, text=True)
+        tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or ["failed"]
+        add("smoke test", "ok" if r.returncode == 0 else "fail", tail[0][:160], "" if r.returncode == 0 else "bash tools/dev/smoke_test.sh (read its output)")
 
     worst = "fail" if any(r["status"] == "fail" for r in results) else "warn" if any(r["status"] == "warn" for r in results) else "ok"
     if a.json:

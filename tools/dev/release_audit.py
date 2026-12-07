@@ -8,9 +8,10 @@ Needs a git repository (no commit required): the would-be-published set is `git 
 i.e. tracked + untracked files minus everything .gitignore and .git/info/exclude hide.
 
 Errors:
-  - a private path (reference videos and everything derived from them, users' recordings, reference extractions)
-  - any media or model file (the asset library is catalog-only), except the palette swatches in analysis/palettes
-    and the gallery previews in examples/ (GIFs: blocks <= 2 MB, starter reels <= 4 MB, 30 MB together)
+  - a private path: an edit project's raw footage, transcripts, caches and published media, references, users'
+    recordings, machine settings
+  - any media or model file (the asset library is catalog-only), except the block previews in examples/blocks
+    (GIFs <= 2 MB each, 30 MB together)
   - a file over 5 MB
   - a home-directory path, an e-mail address, or something that looks like a token or private key, in a text file
   - a private library cut from a Vox video (`assets/vox-<name>`, e.g. the maintainer's Earworm library) mentioned in a
@@ -18,13 +19,12 @@ Errors:
   - the name of a local project that does not ship (a folder in video-projects/ with no published file) mentioned in a
     published file: storyboard defaults, registries and docs must not point at someone's private work
   - catalog check errors (tools/library/catalog.py check)
-  - plugin / marketplace / skill inconsistencies, and an invalid chat skill (tools/dev/make_chat_skill.py --check)
+  - a skill without front matter (name + description)
 """
 from __future__ import annotations
 
 import argparse
 import fnmatch
-import json
 import re
 import subprocess
 import sys
@@ -33,16 +33,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MAX_BYTES = 5 << 20
 PRIVATE = ["reference/*", "public/_private/*", "public/assets/vox-*", "public/audio/_private/*", "public/projects/*",
-           "analysis/frames/*", "analysis/stills/*", "analysis/sheets/*", "analysis/strips/*", "analysis/segments/*",
-           "analysis/av/*", "analysis/compare/*", "analysis/audio/*_words.json", "analysis/audio/*_transcript.md",
-           "analysis/audio/*_phrases.json", "analysis/audio/*_sync.json", "video-projects/*/reference/*",
-           "video-projects/*/assets/ref/*", "*vo_user*", "tools/local.env", "tools/analysis/sources.local.json",
-           "tools/voice/models/*", "out/*", "node_modules/*", "tools/.venv/*"]
+           "video-projects/*/media/*", "video-projects/*/cache/*", "video-projects/*/transcript/*",
+           "video-projects/*/audio/*", "video-projects/*/assets/*", "video-projects/*/reference/*", "*vo_user*",
+           "tools/local.env", "out/*", "node_modules/*", "tools/.venv/*"]
 PRIVATE_LIB = re.compile(r"assets/vox-[a-z0-9][a-z0-9-]*")  # libraries cut from Vox videos stay on the maintainer's disk
 MEDIA = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".tif", ".tiff", ".bmp", ".psd", ".wav", ".mp3", ".flac", ".ogg", ".oga",
          ".m4a", ".aac", ".mp4", ".mov", ".webm", ".mkv", ".avi", ".onnx", ".bin", ".pt", ".pdf", ".zip", ".npz", ".npy"}
-MEDIA_OK = ["analysis/palettes/*.png", "examples/blocks/*.gif", "examples/starters/*.gif"]
-PREVIEW_MAX = {"examples/blocks/": 2_000_000, "examples/starters/": 4_000_000}  # bytes per gallery GIF
+MEDIA_OK = ["examples/blocks/*.gif"]
+PREVIEW_MAX = {"examples/blocks/": 2_000_000}  # bytes per gallery GIF
 PREVIEWS_MAX = 30_000_000  # bytes, all of them
 TEXT_EXT = {".md", ".json", ".ts", ".tsx", ".js", ".mjs", ".py", ".sh", ".txt", ".csv", ".yml", ".yaml", ".toml", ".html", ""}
 SECRETS = [
@@ -58,6 +56,7 @@ SECRETS = [
 ]
 EMAIL_OK = {"git@github.com", "noreply@anthropic.com", "support@anthropic.com"}
 SKIP_TEXT = {"package-lock.json"}
+SCRATCH_PROJECTS = {"smoke-test"}  # made by tools/dev/smoke_test.sh, named on purpose
 
 
 def published() -> list[str]:
@@ -77,7 +76,7 @@ def unshipped_project_names(files: list[str]) -> list[re.Pattern]:
     shipped = {Path(p).parts[1] for p in files if p.startswith("video-projects/") and len(Path(p).parts) > 2}
     local = {d.name for d in root.iterdir() if d.is_dir()} if root.exists() else set()
     names = set()
-    for n in local - shipped:
+    for n in local - shipped - SCRATCH_PROJECTS:
         core = n.strip("_-")
         names |= {core, core.replace("-", "_")}
     return [re.compile(rf"(?<![A-Za-z0-9-]){re.escape(n)}(?![A-Za-z0-9-])") for n in sorted(names) if len(n) >= 6]
@@ -112,7 +111,7 @@ def main() -> int:
             previews += n
             cap = next(v for k, v in PREVIEW_MAX.items() if p.startswith(k))
             if n > cap:
-                errors.append(f"gallery preview over {cap / 1e6:.0f} MB ({n / 1e6:.2f} MB): {p} (shorten its preview, then make_gallery.py)")
+                errors.append(f"gallery preview over {cap / 1e6:.0f} MB ({n / 1e6:.2f} MB): {p} (shorten it)")
         if ext in TEXT_EXT and f.name not in SKIP_TEXT and n < 8 << 20:
             try:
                 text = f.read_text(encoding="utf-8")
@@ -143,43 +142,14 @@ def main() -> int:
     if r.returncode != 0:
         errors += [f"catalog: {ln.strip()}" for ln in r.stdout.splitlines() if "ERROR" in ln] or ["catalog check failed"]
 
-    # the claude.ai chat skill (chat-skill/vox-director)
-    r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "dev" / "make_chat_skill.py"), "--check"], cwd=ROOT,
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        errors += [f"chat skill: {ln.strip()[3:]}" for ln in r.stdout.splitlines() if ln.strip().startswith("!!")] or ["chat skill check failed"]
-
-    # plugin, marketplace, skills
-    canon = {d.name for d in (ROOT / ".claude" / "skills").iterdir() if (d / "SKILL.md").exists()} if (ROOT / ".claude" / "skills").exists() else set()
-    for name in canon:
-        head = (ROOT / ".claude" / "skills" / name / "SKILL.md").read_text(encoding="utf-8").split("---")
-        if len(head) < 3 or f"name: {name}" not in head[1] or "description:" not in head[1]:
-            errors.append(f"skill {name}: SKILL.md needs front matter with name: {name} and a description")
-    mp = ROOT / ".claude-plugin" / "marketplace.json"
-    if mp.exists():
-        try:
-            m = json.loads(mp.read_text())
-            for pl in m.get("plugins", []):
-                src = pl.get("source")
-                pdir = ROOT / src if isinstance(src, str) else None
-                if not pdir or not (pdir / ".claude-plugin" / "plugin.json").exists():
-                    errors.append(f"marketplace plugin {pl.get('name')}: no .claude-plugin/plugin.json under {src}")
-                    continue
-                pj = json.loads((pdir / ".claude-plugin" / "plugin.json").read_text())
-                if pj.get("name") != pl.get("name"):
-                    errors.append(f"plugin name {pj.get('name')!r} != marketplace entry {pl.get('name')!r}")
-                launchers = {d.name for d in (pdir / "skills").iterdir() if (d / "SKILL.md").exists()} if (pdir / "skills").exists() else set()
-                for ln in launchers:
-                    if ln not in canon:
-                        errors.append(f"plugin skill {ln} has no canonical .claude/skills/{ln}/SKILL.md")
-                    elif f".claude/skills/{ln}/SKILL.md" not in (pdir / "skills" / ln / "SKILL.md").read_text(encoding="utf-8"):
-                        errors.append(f"plugin skill {ln} does not point at .claude/skills/{ln}/SKILL.md")
-                for c in canon - launchers:
-                    errors.append(f"skill {c} has no launcher in {src}/skills/")
-        except (json.JSONDecodeError, OSError) as e:
-            errors.append(f"marketplace.json: {e}")
-    else:
-        errors.append("missing .claude-plugin/marketplace.json")
+    # skills
+    sk = ROOT / ".claude" / "skills"
+    for d in sorted(sk.iterdir()) if sk.exists() else []:
+        if not (d / "SKILL.md").exists():
+            continue
+        head = (d / "SKILL.md").read_text(encoding="utf-8").split("---")
+        if len(head) < 3 or f"name: {d.name}" not in head[1] or "description:" not in head[1]:
+            errors.append(f"skill {d.name}: SKILL.md needs front matter with name: {d.name} and a description")
 
     if a.list:
         for p in files:

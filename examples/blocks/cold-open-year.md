@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: cold-open-year] Open on the year {YEAR} in {PLACE}. Collage {ONE TO THREE} archival pictures of {WHAT LIFE LOOKED LIKE THEN}.
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: cold-open-year] Open on the year 1883 in the United States. Collage two archival pictures: a telegraph van and a river flatboat.
 ```
 
-The narration it was built on (`video-projects/example-time-zones/script.md`):
+The narration it was built on (the upstream example `example-time-zones`):
 
 > Before eighteen eighty-three, towns across America kept their own time.
 
 ## What the agent builds
 
-Scene `open` of `video-projects/example-time-zones/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `open` of the upstream example `example-time-zones`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -102,9 +103,9 @@ Scene `open` of `video-projects/example-time-zones/storyboard.json`, as the agen
 
 ## Agent notes
 
-How Claude turns `[block: cold-open-year]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: cold-open-year]` into a scene (the `talking-head-edit` skill reads this section):
 
-- **Script:** one sentence that names the time (and the place); spell the year as spoken. Anchor the scene on the sentence's first word.
+- **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): one sentence that names the time (and the place); spell the year as spoken. Anchor the scene on the sentence's first word.
 - **Storyboard:** `year` (digits), `place` (caps), `pieces[]` with `x, y, w, h` in design px (1920×1080) that follow each picture's aspect; keep the centre band free for the year. Event `year` on the year's first spoken word (kind `text`).
 - **Assets:** pictures from BEFORE the year named (`search.py "<subject> <decade>" --kind engravings|photos`).
 - **Check:** a still after the year lands: no print covers the digits.

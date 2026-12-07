@@ -13,21 +13,28 @@ import { NameCardInterview } from "./NameCardInterview";
 import { PhotoCollageUnfold } from "./PhotoCollageUnfold";
 import { QuoteCard } from "./QuoteCard";
 import { SeriesIdent } from "./SeriesIdent";
-import { SHORT_RECIPES } from "./short";
 import { ChapterCard } from "./scrapbook/ChapterCard";
 import { PaperStat } from "./scrapbook/PaperStat";
 import { SpecimenCompare } from "./scrapbook/SpecimenCompare";
 import { SpecimenInterview } from "./scrapbook/SpecimenInterview";
 import { SpecimenPlate } from "./scrapbook/SpecimenPlate";
 import { StampedStat } from "./scrapbook/StampedStat";
+import { TalkingHead } from "./TalkingHead";
+import { BulletList, ChapterTag, KeywordPop, LowerThirdOverlay, PhotoPop } from "./overlay/overlays";
 
 export * from "./shared";
 export { ColdOpenYear, DataChart, DocumentHighlight, EndCard, FootageClip, GiantWordCard, KaraokeQuote, KeywordCut, MapRouteScene, MontageCrane, NameCardInterview, PhotoCollageUnfold, QuoteCard, SeriesIdent };
-export { ChapterCard, PaperStat, SpecimenCompare, SpecimenInterview, SpecimenPlate, StampedStat };
+export { ChapterCard, PaperStat, SpecimenCompare, SpecimenInterview, SpecimenPlate, StampedStat, TalkingHead };
+export { BulletList, ChapterTag, KeywordPop, LowerThirdOverlay, PhotoPop };
 
-/** name used in storyboard.json `recipe` -> component. Every recipe also accepts `ctx` (see shared.tsx) and the events listed in its JSDoc. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const RECIPES: Record<string, { component: React.FC<any>; events: string[]; layout?: "landscape" | "portrait" }> = {
+type Entry = { component: React.FC<any>; events: string[] };
+
+/** storyboard.json `scenes[].recipe` -> component: full-frame pictures. Every recipe also accepts `ctx` (see shared.tsx) and the events listed. */
+export const RECIPES: Record<string, Entry> = {
+  // the speaker (every gap between cutaways is an implicit TalkingHead)
+  TalkingHead: { component: TalkingHead, events: [] },
+  // cutaways
   ColdOpenYear: { component: ColdOpenYear, events: ["year", "place"] },
   KeywordCut: { component: KeywordCut, events: ["pop", "sub", "exit"] },
   PhotoCollageUnfold: { component: PhotoCollageUnfold, events: ["title"] },
@@ -51,5 +58,11 @@ export const RECIPES: Record<string, { component: React.FC<any>; events: string[
   SpecimenInterview: { component: SpecimenInterview, events: ["label"] },
 };
 
-// portrait-native recipes (src/recipes/short/): 1080×1920 design space in a `format: "short"` storyboard
-for (const [name, r] of Object.entries(SHORT_RECIPES)) RECIPES[name] = { ...r, layout: "portrait" };
+/** storyboard.json `overlays[].recipe` -> component: graphics over the picture, on a transparent frame (src/recipes/overlay/). */
+export const OVERLAYS: Record<string, Entry> = {
+  LowerThird: { component: LowerThirdOverlay, events: [] },
+  KeywordPop: { component: KeywordPop, events: ["pop"] },
+  PhotoPop: { component: PhotoPop, events: ["caption"] },
+  BulletList: { component: BulletList, events: ["title", "item0", "item1", "item2", "item3", "item4"] },
+  ChapterTag: { component: ChapterTag, events: [] },
+};

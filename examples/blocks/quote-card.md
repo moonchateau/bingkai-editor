@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: quote-card] Type the words "{EXACT QUOTE}" with the credit "{WHO, WHERE, WHEN}".
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: quote-card] Type the 1884 resolution's words "…to adopt a single prime meridian for all nations…" with the credit "International Meridian Conference, 1884".
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > A year later, delegates in Washington resolved to adopt a single prime meridian for all nations.
 
 ## What the agent builds
 
-Scene `resolution` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `resolution` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -98,7 +99,7 @@ Scene `resolution` of `video-projects/example-world-time/storyboard.json`, as th
 
 ## Agent notes
 
-How Claude turns `[block: quote-card]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: quote-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** word for word from a source in `RESEARCH.md`; mark cuts with `…`; never paraphrase inside quotation marks.
 - **Fit:** ≤ 4 lines of `wrap` (default 26) characters, and a credit ≤ ~40 characters (it is centred in one line).

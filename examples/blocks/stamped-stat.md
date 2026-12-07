@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: stamped-stat] Stamp "{VALUE}" in {red | purple | black} on {a ledger page | a PAGE}, with "{CAPTION}" and "{SUB}".
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: stamped-stat] Stamp "16" in purple on a ledger page, with "CAB DRIVERS SCANNED" and "AND 50 OTHER MEN · 2000".
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > Sixteen of them, and fifty men who did not drive taxis.
 
 ## What the agent builds
 
-Scene `sixteen` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `sixteen` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -87,7 +88,7 @@ Scene `sixteen` of `video-projects/example-cab-brain/storyboard.json`, as the ag
 
 ## Agent notes
 
-How Claude turns `[block: stamped-stat]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: stamped-stat]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `value`, `caption`, `sub` (short caps lines), `ink`, `rotate` (default −8°), `page` (an ephemera image, default a drawn ledger page), `ground`. Event `stamp` a few frames after the spoken number (the reference: readable +18 f).
 - **Sound:** add `{"src": "stamp_thud", "at": <the stamp's anchor>, "peak": true}` to `sfx`.

@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: data-counter] Count up to {NUMBER}{ with a prefix/suffix such as $ or %} with the label "{LABEL}"{ and ring it}.
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: data-counter] Count up to 24 with the label "TIME ZONES · ONE PER HOUR" and ring it.
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > His plan: twenty-four time zones, one for every hour.
 
 ## What the agent builds
 
-Scene `plan` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `plan` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -89,7 +90,7 @@ Scene `plan` of `video-projects/example-world-time/storyboard.json`, as the agen
 
 ## Agent notes
 
-How Claude turns `[block: data-counter]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: data-counter]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `mode: "counter"`, `value`, `prefix`/`suffix`, `label` (caps; use ` · ` rather than a comma, which reads as a full stop in the condensed caps), `ring`. Event `count` on the number's first spoken word (kind `object`) with `until` the end of its phrase.
 - **Facts:** the number comes from `RESEARCH.md`; spell it as spoken in the script.

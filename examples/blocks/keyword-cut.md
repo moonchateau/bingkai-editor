@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: keyword-cut] The word {WORD} pops over a photo of {SUBJECT}, with "{SMALL LINE}" under it.
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: keyword-cut] The word NOON pops over a busy street photo from about 1900, with "NEW YORK · PHILADELPHIA" under it.
 ```
 
-The narration it was built on (`video-projects/example-time-zones/script.md`):
+The narration it was built on (the upstream example `example-time-zones`):
 
 > Noon came when the sun stood highest, so noon in New York was not noon in Philadelphia.
 
 ## What the agent builds
 
-Scene `noon` of `video-projects/example-time-zones/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `noon` of the upstream example `example-time-zones`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -92,8 +93,8 @@ Scene `noon` of `video-projects/example-time-zones/storyboard.json`, as the agen
 
 ## Agent notes
 
-How Claude turns `[block: keyword-cut]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: keyword-cut]` into a scene (the `talking-head-edit` skill reads this section):
 
-- **Script:** stress the keyword (`*Noon*`); start the scene on the sentence's first word.
+- **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): stress the keyword (`*Noon*`); start the scene on the sentence's first word.
 - **Storyboard:** `src`, `word` (caps, ≤ 10 letters reads best), `sub`, `side: left|right` (the side away from the photo's subject). Events `pop` on the keyword (kind `pop`) and `sub` on the word the small line names (kind `object`).
 - **Assets:** a photo with an empty side for the word (`--kind photos`).

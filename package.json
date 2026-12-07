@@ -1,34 +1,32 @@
 {
-  "name": "vox-style-animation",
-  "version": "0.2.0",
+  "name": "bingkai-editor",
+  "version": "0.3.0",
   "private": true,
-  "description": "Code-driven Vox-style explainer videos: a Remotion (React/TS) kit, a measured style guide, an idea-to-video pipeline for Claude Code, and a catalog of free-licence assets fetched on demand",
+  "description": "Editing tool for long-form talking-head YouTube videos in the Vox style: rough cut from the raw camera file and the script, then cutaways, overlays, B-roll, clips, music and SFX as data (Remotion + Python), driven by Claude Code",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/ilomon10/vox-style-animation.git"
-  },
   "type": "module",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "setup": "bash tools/setup.sh",
-    "doctor": "tools/py tools/doctor.py",
+    "doctor": "node tools/py.mjs tools/doctor.py",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts",
-    "still": "remotion still src/index.ts",
     "typecheck": "tsc --noEmit",
-    "textures": "tools/py tools/textures/generate_textures.py && tools/py tools/textures/earworm_textures.py",
-    "fetch": "tools/py tools/library/fetch.py",
-    "assets": "tools/py tools/library/search.py",
-    "example": "tools/py tools/examples/build_example.py example-time-zones",
-    "gallery": "tools/py tools/examples/make_gallery.py",
-    "director": "tools/py tools/studio/director.py",
-    "board": "tools/py tools/studio/board.py",
-    "voices": "tools/py tools/voice/voice_samples.py",
-    "chat-skill": "tools/py tools/dev/make_chat_skill.py",
-    "audit": "tools/py tools/dev/release_audit.py"
+    "smoke": "bash tools/dev/smoke_test.sh",
+    "new": "node tools/py.mjs tools/edit/new_project.py",
+    "transcribe": "node tools/py.mjs tools/edit/transcribe.py",
+    "cut": "node tools/py.mjs tools/edit/rough_cut.py",
+    "anchor": "node tools/py.mjs tools/edit/anchor.py",
+    "validate": "node tools/py.mjs tools/edit/validate.py",
+    "publish": "node tools/py.mjs tools/edit/publish.py",
+    "render": "node tools/py.mjs tools/edit/render.py",
+    "status": "node tools/py.mjs tools/edit/status.py",
+    "yt-description": "node tools/py.mjs tools/edit/description.py",
+    "assets": "node tools/py.mjs tools/library/search.py",
+    "fetch": "node tools/py.mjs tools/library/fetch.py",
+    "textures": "node tools/py.mjs tools/textures/generate_textures.py && node tools/py.mjs tools/textures/earworm_textures.py",
+    "audit": "node tools/py.mjs tools/dev/release_audit.py"
   },
   "dependencies": {
     "@remotion/cli": "4.0.539",

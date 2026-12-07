@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: end-card] End on our series name "{SERIES}" with the tagline "{TAGLINE}".
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: end-card] End on our series name "TIME DESK" with the tagline "A KIT EXAMPLE".
 ```
 
-The narration it was built on (`video-projects/example-time-zones/script.md`):
+The narration it was built on (the upstream example `example-time-zones`):
 
 > (none: the card follows the last line, "Congress only made the zones law in nineteen eighteen.")
 
 ## What the agent builds
 
-Scene `end` of `video-projects/example-time-zones/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `end` of the upstream example `example-time-zones`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -79,7 +80,7 @@ Scene `end` of `video-projects/example-time-zones/storyboard.json`, as the agent
 
 ## Agent notes
 
-How Claude turns `[block: end-card]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: end-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `title`, `tagline`; `transitionIn: {"kind": "glitchCut"}`; the storyboard's `end: {"scene": "end", "tailSec": 3–3.5}`. Start it about 20 f after the last word (`edge: "end"`).
 - **Never** a real channel's mark or wordmark: always the user's own series name (`NOTICE.md`).

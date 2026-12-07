@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: name-card] Introduce {NAME}, {ROLE} of {ORGANISATION}, with {their portrait | their interview clip}.
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: name-card] Introduce Sandford Fleming, chief engineer of the Canadian Pacific Survey, with his 1895 portrait.
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > Railway engineer Sandford Fleming pushed for one system for the whole world.
 
 ## What the agent builds
 
-Scene `fleming` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `fleming` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -85,7 +86,7 @@ Scene `fleming` of `video-projects/example-world-time/storyboard.json`, as the a
 
 ## Agent notes
 
-How Claude turns `[block: name-card]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: name-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** the name and the role come from `RESEARCH.md`; the portrait must show that person (a public-domain photo of them, never a look-alike or a generic portrait with a name on it).
 - **Storyboard:** `src` (a portrait still or an interview MP4), `name`, `title`, `affiliation`; `card: "lowerThird"` and `layout: "fullframe"` for interviews on the light look. Event `resolve` on the name's first word (kind `name`).

@@ -11,8 +11,8 @@ scrapbook:
 
 Theme: `<StyleProvider style="voxScrapbook">`, or `"look": "voxScrapbook"` in a storyboard, which brings the `scrapbook`
 timing profile (doc 11 §10). The recipes are in `src/recipes/scrapbook/` and their devices in `src/scrapbook/`. The
-example is `video-projects/example-cab-brain`, and the [scrapbook blocks](../../examples/README.md#the-scrapbook-collection)
-show each recipe.
+scrapbook blocks in [`examples/blocks/`](../../examples/blocks/) (`specimen-*`, `paper-sheet-slide`, `torn-paper-*`,
+`stamped-stat`) show each recipe.
 
 The kit draws the look with public-domain pictures and procedural paper and sound. Nothing from the measured video
 ships, and the look carries no Vox mark (`NOTICE.md`).
@@ -115,5 +115,5 @@ next picture. Until they exist, build those moments by hand from `src/scrapbook/
 
 ## 8 · Pieces from a reference (private)
 
-As with doc 12 §8: to match a reference of your own closely, cut its pieces into your project with the `vox-reference`
-skill. They stay in the project's git-ignored `assets/ref/`, and a piece cut from a video keeps that video's rights.
+As with doc 12 §8: pieces of a reference video keep that video's rights. Use only pieces you have the rights to, in the
+project's `assets/` with a `CREDITS.md` line.

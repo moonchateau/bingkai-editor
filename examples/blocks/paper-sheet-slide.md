@@ -35,8 +35,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: paper-sheet-slide] {in: the next section arrives on a sheet from the CORNER | out: the current sheet leaves to the CORNER}.
@@ -48,14 +48,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: paper-sheet-slide] in: the map of London arrives on a sheet from the bottom-left corner.
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > It covers about twenty-five thousand streets, all within six miles of Charing Cross.
 
 ## What the agent builds
 
-Scene `streets` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `streets` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -107,7 +108,7 @@ Scene `streets` of `video-projects/example-cab-brain/storyboard.json`, as the ag
 
 ## Agent notes
 
-How Claude turns `[block: paper-sheet-slide]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: paper-sheet-slide]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** on the INCOMING scene, `"transitionIn": {"kind": "paperSlide", "variant": "in" | "out", "corner": "bl" | "br" | "tl" | "tr"}`. "in": 10 f, ease-out, the sheet rotates −25° → 0. "out": 12 f, accelerating, the old sheet turns +12° as it leaves.
 - **Sound:** a paper swoosh peaks 2 f (in) or 4 f (out) after the move starts; `"sfx": false` mutes it (the reference keeps it on some slides only: watch the SFX budget).

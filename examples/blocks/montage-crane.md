@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: montage-crane] The camera tilts down through {TWO TO FOUR} pictures, one per noun: {NOUN → PICTURE}, …; label each.
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: montage-crane] The camera tilts down through three pictures, one per noun: railroads → a locomotive cut-out, telegraph → a telegraph van cut-out, continent → a railroad map; label each.
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > By the eighteen seventies, railroads and telegraph lines crossed the whole continent.
 
 ## What the agent builds
 
-Scene `montage` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `montage` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -109,7 +110,7 @@ Scene `montage` of `video-projects/example-world-time/storyboard.json`, as the a
 
 ## Agent notes
 
-How Claude turns `[block: montage-crane]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: montage-crane]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `items[]` in spoken order, each with `at` (a word anchor on its noun), `src`, `cutout: true` for PNG cut-outs, `w, h` (follow the aspect), `label` (caps, ≤ 16 letters). Keys closer than ~0.5 s rush the camera: key the first item on an earlier word.
 - **Assets:** cut-outs read best (`search.py <noun> --kind cutouts`; make one with `tools/library/add.py cutout <id>`).

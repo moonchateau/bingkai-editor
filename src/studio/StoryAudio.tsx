@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Audio, Sequence, staticFile, useVideoConfig } from "remotion";
-import { AUDIO_DEFAULTS, MusicBed, Narration, SongExcerpt, Sfx, buildDuckCurve, dbToGain, musicGainAt, type CueIndex } from "../audio";
+import { AUDIO_DEFAULTS, MusicBed, SongExcerpt, Sfx, buildDuckCurve, dbToGain, musicGainAt, type CueIndex } from "../audio";
+import { ARollAudio } from "./aroll";
 import { SfxAtPeak, type SfxName } from "../earworm/fx";
 import type { ResolvedClip, ResolvedSfx, ResolvedTrack } from "./resolve";
 
@@ -27,15 +28,16 @@ const ClipDuckedBed: React.FC<{
   return <Audio src={staticFile(src)} volume={(f) => musicGainAt(curve, f, len, fps, { gainDb, fadeIn, fadeOut }) * dbToGain(clipDb(f))} />;
 };
 
-/** The soundtrack of a storyboard: narration (+ cues provider), music beds ridden under the voice with the measured duck, song excerpts, SFX. */
+/** The soundtrack: the edited A-roll sound (the speaker and inserted clips), music beds ridden under the speaker, song excerpts, SFX. */
 export const StoryAudio: React.FC<{
-  vo: string; cues: CueIndex; leadF: number; voGainDb: number; music: ResolvedTrack[]; sfx: ResolvedSfx[]; clips?: ResolvedClip[]; missing: ReadonlySet<string>;
-}> = ({ vo, cues, leadF, voGainDb, music, sfx, clips = [], missing }) => {
+  cues: CueIndex; music: ResolvedTrack[]; sfx: ResolvedSfx[]; clips?: ResolvedClip[]; missing: ReadonlySet<string>;
+}> = ({ cues, music, sfx, clips = [], missing }) => {
   const { fps } = useVideoConfig();
   const sec = (s: number | undefined, d: number) => Math.round((s ?? d) * fps);
+  const leadF = 0;
   return (
     <>
-      <Sequence from={leadF} layout="none" name="narration"><Narration src={vo} cues={cues} gainDb={voGainDb} /></Sequence>
+      <ARollAudio missing={missing} />
       {music.filter((m) => !missing.has(m.src)).map((m) => {
         const len = Math.max(1, m.out - m.in);
         if (m.kind === "song")

@@ -33,8 +33,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: data-bars] Bars for {A: N, B: M, …} titled "{LABEL}".
@@ -46,14 +46,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: data-bars] Bars for the vote: for 22, against 1, abstained 2, titled "THE GREENWICH VOTE · 1884".
 ```
 
-The narration it was built on (`video-projects/example-world-time/script.md`):
+The narration it was built on (the upstream example `example-world-time`):
 
 > Greenwich won the vote: twenty-two to one, with two abstaining.
 
 ## What the agent builds
 
-Scene `vote` of `video-projects/example-world-time/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `vote` of the upstream example `example-world-time`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -100,7 +101,7 @@ Scene `vote` of `video-projects/example-world-time/storyboard.json`, as the agen
 
 ## Agent notes
 
-How Claude turns `[block: data-bars]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: data-bars]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `mode: "bars"`, `label`, `bars[{label, value, display}]` (2–5). Event `count` on the first spoken number (kind `object`).
 - **Facts:** every value comes from `RESEARCH.md`.

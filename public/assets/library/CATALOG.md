@@ -2,13 +2,13 @@
 
 Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit by hand.
 
-335 entries: photos 66, engravings 26, portraits 9, documents 19, maps 34, cutouts 21, textures 23, marks 61, sfx 46, music 13, footage 12, data 5. Licences: Public domain 177, CC0 1.0 146, CC BY 12.
+345 entries: photos 68, engravings 30, portraits 9, documents 19, maps 36, cutouts 21, textures 24, marks 61, sfx 50, music 12, footage 12, data 3. Licences: Public domain 182, CC0 1.0 151, CC BY 12.
 
 - **Find:** `tools/py tools/library/search.py <words>` (`--kind`, `--era`, `--fetch`).
 - **Get:** `tools/py tools/library/fetch.py --ids <id>[,<id>…]` downloads it from its source into `public/<path>`.
 - **Use:** in a storyboard `"kit:<path>"`; in code `staticFile("<path>")`. Credit lines: [CREDITS.md](CREDITS.md).
 
-## photos (66)
+## photos (68)
 
 ### architecture
 
@@ -33,6 +33,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `photo-brooklyn-circle-1904-color` | The Circle, Brooklyn: houses and boulevard in colour (photochrom, Detroit Publishing Co… | 1904 | Public domain | 1920×1496 | city, brooklyn, new york, houses, boulevard, color | `assets/library/photos/cities/photo-brooklyn-circle-1904-color.jpg` |
 | `photo-buffalo-hazard-block-1870s` | Hazard Block, Buffalo, New York (c. 1872-1874) | 1870s | Public domain | 1920×1274 | town, city, street, buffalo, new york, 1870s | `assets/library/photos/cities/photo-buffalo-hazard-block-1870s.jpg` |
 | `photo-buffalo-main-genesee-1870s` | Main and Genesee Streets, Buffalo, New York (c. 1872-1875) | 1870s | Public domain | 1920×1206 | town, city, street, main street, buffalo, new york | `assets/library/photos/cities/photo-buffalo-main-genesee-1870s.jpg` |
+| `photo-fine-day-london-1890s` | Fine day in London: a cab in a foggy street (about 1891-1896) | 1890s | CC0 | 1920×1563 | london, fog, street, cab, horse, atmosphere | `assets/library/photos/cities/photo-fine-day-london-1890s.jpg` |
 | `photo-luna-park-night-1905` | Night in Luna Park, Coney Island, lit by electric lights (Detroit Publishing Co., 1905) | 1905 | Public domain | 1920×1556 | night, lights, electricity, amusement park, coney island, new york | `assets/library/photos/cities/photo-luna-park-night-1905.jpg` |
 | `photo-mulberry-street-nyc-1900` | Mulberry Street market, New York City (Detroit Publishing Co., c. 1900) | 1900 | Public domain | 1920×1501 | city, street, market, crowd, immigrants, new york | `assets/library/photos/cities/photo-mulberry-street-nyc-1900.jpg` |
 | `photo-mulberry-street-nyc-1900-color` | Mulberry Street market in colour (photochrom, Detroit Publishing Co., c. 1900) | 1900 | Public domain | 1920×1417 | city, street, market, crowd, new york, color | `assets/library/photos/cities/photo-mulberry-street-nyc-1900-color.jpg` |
@@ -137,6 +138,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | id | what | era | licence | size | tags | path |
 |---|---|---|---|---|---|---|
 | `photo-curtiss-flying-boat-1920s` | Curtiss NC-7 flying boat on a beach (US Navy, 1920s) | 1920s | Public domain | 1920×1304 | aircraft, seaplane, flying boat, aviation, biplane, transport | `assets/library/photos/transport/photo-curtiss-flying-boat-1920s.jpg` |
+| `photo-london-cab-driver-thomson-1884` | A horse-drawn London cab and its driver (photograph by John Thomson, 1884) | 1884 | Public domain | 1536×1051 | london, cab, cab driver, horse, street, transport | `assets/library/photos/transport/photo-london-cab-driver-thomson-1884.jpg` |
 | `photo-steam-locomotive-side-1901` | Steam locomotive no. 784, side view (Railway and Locomotive Engineering, 1901) | 1901 | CC0 | 1920×623 | train, steam locomotive, railway, engine, side view, transport | `assets/library/photos/transport/photo-steam-locomotive-side-1901.jpg` |
 | `photo-thomas-circle-dc-1922` | Thomas Circle with streetcars and traffic, Washington, D.C. (National Photo Company, 1922) | 1922 | Public domain | 1920×1335 | traffic circle, streetcars, traffic, washington dc, city, church | `assets/library/photos/transport/photo-thomas-circle-dc-1922.jpg` |
 | `photo-traffic-jam-boston-1920s` | Traffic jam in Governor Square, Boston, seen from above (Boston Elevated Railway, c. 1929) | 1929 | Public domain | 1920×1233 | traffic, traffic jam, cars, congestion, city, aerial | `assets/library/photos/transport/photo-traffic-jam-boston-1920s.jpg` |
@@ -151,7 +153,14 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `photo-woman-aircraft-engine-factory-1942` | Woman working on an R-1830 aircraft engine, factory (Alfred T. Palmer, OWI colour, 1942) | 1942 | Public domain | 1920×1512 | women workers, factory, engine, aircraft, world war ii, industry | `assets/library/photos/work/photo-woman-aircraft-engine-factory-1942.jpg` |
 | `photo-women-sewing-parachutes-1942` | Women sewing parachutes, Naval Aircraft Factory, Philadelphia (1942) | 1942 | Public domain | 1865×2400 | women workers, factory, sewing, parachutes, world war ii, textile | `assets/library/photos/work/photo-women-sewing-parachutes-1942.jpg` |
 
-## engravings (26)
+## engravings (30)
+
+### anatomy
+
+| id | what | era | licence | size | tags | path |
+|---|---|---|---|---|---|---|
+| `engr-brain-horizontal-section-sobotta-1909` | Horizontal section of the brain, hippocampus labelled (Sobotta's atlas, 1909) | 1909 | Public domain | 1061×1050 | brain, anatomy, hippocampus, section, memory, science | `assets/library/engravings/anatomy/engr-brain-horizontal-section-sobotta-1909.jpg` |
+| `engr-brain-lateral-sobotta-1909` | The brain seen from the side, with labelled gyri (Sobotta's atlas, 1909) | 1909 | Public domain | 1326×899 | brain, anatomy, cerebrum, lateral view, science, engraving | `assets/library/engravings/anatomy/engr-brain-lateral-sobotta-1909.jpg` |
 
 ### animals
 
@@ -180,6 +189,13 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `engr-bran-castle-rohbock-1864` | "Törcsvár" (Bran Castle / Schloss Törzburg in the Törzburg pass, Transylvania). Steel e… | 1864 | Public domain | 3000×2430 | castle, landscape, architecture, transylvania, dracula, steel engraving | `assets/cc0/engravings/bran-castle-torcsvar-rohbock-1864.jpg` |
 | `engr-candelabrum-sallembier-1805` | "FLAMBEAUX A DEUX BRANCHES" (design for a two-branch candelabrum; lettered "3e Cah.er",… | 1805 | CC0 1.0 | 2028×3000 | candelabrum, ornament, design, decorative, candle, etching | `assets/cc0/engravings/candelabrum-flambeaux-sallembier-1805.jpg` |
 | `engr-furniture-designs-hope-1807` | Plate from *Household Furniture and Interior Decoration*: outline engravings of chairs,… | 1807 | CC0 1.0 | 2401×3958 | furniture, chair, table, interior, design, outline engraving | `assets/cc0/engravings/furniture-designs-thomas-hope-1807.jpg` |
+
+### cities
+
+| id | what | era | licence | size | tags | path |
+|---|---|---|---|---|---|---|
+| `engr-charing-cross-medland-1795` | Charing Cross (engraving by Thomas Medland, 1795) | 1795 | CC0 | 1920×1653 | london, charing cross, statue, street, engraving, 1790s | `assets/library/engravings/cities/engr-charing-cross-medland-1795.jpg` |
+| `engr-charing-cross-trafalgar-square` | Charing Cross and the new Trafalgar Square, with horse cabs (anonymous engraving) |  | CC0 | 1920×1388 | london, charing cross, trafalgar square, cabs, street, engraving | `assets/library/engravings/cities/engr-charing-cross-trafalgar-square.jpg` |
 
 ### history
 
@@ -336,7 +352,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 |---|---|---|---|---|---|---|
 | `doc-chicago-alton-timetable-1884` | Chicago & Alton Railroad timetable (1884) | 1884 | Public domain | 1920×1016 | timetable, railroad, schedule, trains, chicago, 1880s | `assets/library/documents/timetables/doc-chicago-alton-timetable-1884.jpg` |
 
-## maps (34)
+## maps (36)
 
 ### cc0
 
@@ -348,6 +364,8 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 
 | id | what | era | licence | size | tags | path |
 |---|---|---|---|---|---|---|
+| `map-london-bacon-1890` | Pocket map of London (G. W. Bacon, 1890) | 1890 | Public domain | 1920×1471 | map, london, city, streets, thames, 1890s | `assets/library/maps/cities/map-london-bacon-1890.jpg` |
+| `map-london-temple-ordnance-1890s` | Ordnance Survey street plan of the Temple area, City of London (1890s) | 1890s | Public domain | 1920×1258 | map, london, street plan, ordnance survey, streets, 1890s | `assets/library/maps/cities/map-london-temple-ordnance-1890s.jpg` |
 | `map-taunton-birds-eye-1875` | Bird's-eye view of Taunton, Massachusetts (O. H. Bailey & Co., 1875) | 1875 | Public domain | 1920×1389 | town, city, birds-eye view, panoramic map, massachusetts, 1870s | `assets/library/maps/cities/map-taunton-birds-eye-1875.jpg` |
 
 ### historical
@@ -455,7 +473,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `cut-telegraph-van-1874` | Post Office Telegraphs van with horses, engraving (cut-out) | 1874 | No restrictions | 1920×1186 | telegraph, van, horses, communication, engraving, 1870s | `assets/library/cutouts/transport/cut-telegraph-van-1874.png` |
 | `cut-xp59a-jet` | Bell XP-59A jet aircraft (cut-out) | 1942 | CC0 | 1821×900 | aircraft, jet, airplane, aviation, 1940s, cut-out | `assets/library/cutouts/transport/cut-xp59a-jet.png` |
 
-## textures (23)
+## textures (24)
 
 ### -
 
@@ -473,6 +491,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `tex-paper-crumpled` | Warm grey crumpled sheet with creases (tileable) |  | CC0 1.0 | 3072×3072 | paper, crumpled, creases, grey, background, tileable | `textures/paper_crumpled.jpg` |
 | `tex-paper-desk` | Cream desk surface with warm flecks (tileable) |  | CC0 1.0 | 3072×3072 | paper, desk, cream, flecks, background, tileable | `textures/paper_desk.jpg` |
 | `tex-paper-warm` | Warm off-white desk / scrapbook paper (tileable) |  | CC0 1.0 | 3072×3072 | paper, warm, off-white, background, tileable, paper desk | `textures/paper_warm.jpg` |
+| `tex-paper-watercolour` | Cold-press watercolour paper, near-white (tinted per section by the scrapbook look) |  | CC0 1.0 | 3072×3072 | paper, watercolour, cold press, texture, scrapbook, light | `textures/paper_watercolour.jpg` |
 
 ### ornament
 
@@ -618,13 +637,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `mark-x-red` | Hand-drawn X mark, red |  | CC0 1.0 | 262×263 | bullet, cross, map marker, mark, red, wrong | `assets/library/marks/x-marks/x-red.png` |
 | `mark-x-white` | Hand-drawn X mark, white |  | CC0 1.0 | 260×264 | bullet, cross, dark, map marker, mark, on | `assets/library/marks/x-marks/x-white.png` |
 
-## sfx (46)
-
-### -
-
-| id | what | era | licence | size | tags | path |
-|---|---|---|---|---|---|---|
-| `demo-whoosh` | Demo whoosh |  | CC0 1.0 | 19.0 s | demo, whoosh, sfx | `audio/demo_whoosh.wav` |
+## sfx (50)
 
 ### foley
 
@@ -652,10 +665,15 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 |---|---|---|---|---|---|---|
 | `sfx-bass-hit` | Bass hit (procedural SFX with peak sidecar): peak 5 ms |  | CC0 1.0 | 0.7 s | bass, hit, sfx, procedural, transition | `audio/sfx/bass_hit.wav` |
 | `sfx-black-thump` | Black thump (procedural SFX with peak sidecar): peak 5 ms; decays 4.7 dB/f (to -59 dB b… |  | CC0 1.0 | 0.5 s | black, thump, sfx, procedural, transition | `audio/sfx/black_thump.wav` |
+| `sfx-chime` | Bright end-card chime (bell partials, about 0.5 s) |  | CC0 1.0 | 1.6 s | chime, bell, end card, shimmer, scrapbook | `audio/sfx/chime.wav` |
 | `sfx-glitch-tick` | Glitch tick (procedural SFX with peak sidecar): 60 ms |  | CC0 1.0 | 0.1 s | glitch, tick, sfx, procedural, transition | `audio/sfx/glitch_tick.wav` |
 | `sfx-needle-drop` | Needle drop (procedural SFX with peak sidecar): thump, peak 0.01 s |  | CC0 1.0 | 0.5 s | needle, drop, sfx, procedural, transition | `audio/sfx/needle_drop.wav` |
+| `sfx-paper-flick` | Paper flick: a sheet or scrap landing (short slap) |  | CC0 1.0 | 0.1 s | paper, flick, slap, land, scrapbook | `audio/sfx/paper_flick.wav` |
+| `sfx-paper-swoosh` | Paper swoosh: a sheet sliding over paper (0.42 s, peak 0.12 s) |  | CC0 1.0 | 0.4 s | paper, swoosh, slide, transition, scrapbook | `audio/sfx/paper_swoosh.wav` |
 | `sfx-radio-static` | Radio static (procedural SFX with peak sidecar): 1 s bed |  | CC0 1.0 | 1.0 s | radio, static, sfx, procedural, transition | `audio/sfx/radio_static.wav` |
+| `sfx-stamp-thud` | Rubber stamp thud on paper |  | CC0 1.0 | 0.3 s | stamp, thud, impact, paper, number, scrapbook | `audio/sfx/stamp_thud.wav` |
 | `sfx-sub-boom` | Sub boom (procedural SFX with peak sidecar): peak at the cut +1 f; start the clip 9 f b… |  | CC0 1.0 | 1.4 s | sub, boom, sfx, procedural, transition | `audio/sfx/sub_boom.wav` |
+| `sfx-sub-swell` | Sub swell into a chapter card (0.7 s rise) |  | CC0 1.0 | 1.1 s | swell, riser, sub, chapter, structure, scrapbook | `audio/sfx/sub_swell.wav` |
 | `sfx-tick` | Tick (procedural SFX with peak sidecar): 50 ms; place at -30 dB vs voice |  | CC0 1.0 | 0.1 s | tick, sfx, procedural, transition | `audio/sfx/tick.wav` |
 | `sfx-vinyl-crackle` | Vinyl crackle (procedural SFX with peak sidecar): loop; 11 f |  | CC0 1.0 | 0.4 s | vinyl, crackle, sfx, procedural, transition | `audio/sfx/vinyl_crackle.wav` |
 | `sfx-whoosh` | Whoosh (procedural SFX with peak sidecar): peak at 0.30 s |  | CC0 1.0 | 0.8 s | whoosh, sfx, procedural, transition | `audio/sfx/whoosh.wav` |
@@ -686,13 +704,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `sfx-tick-b` | Light tick |  | CC0 1.0 | 0.0 s | tick, clock, click, count, light, ui | `assets/library/sfx/ui/sfx-tick-b.wav` |
 | `sfx-toggle` | Toggle |  | CC0 1.0 | 0.1 s | toggle, switch, click, ui, kenney | `assets/library/sfx/ui/sfx-toggle.wav` |
 
-## music (13)
-
-### -
-
-| id | what | era | licence | size | tags | path |
-|---|---|---|---|---|---|---|
-| `demo-bed` | Demo bed: 85 BPM kick, bass and hats |  | CC0 1.0 | 19.0 s | demo, bed, 85 bpm, drums | `audio/demo_music.wav` |
+## music (12)
 
 ### curious
 
@@ -760,14 +772,7 @@ Generated from `catalog.json` by `tools/library/catalog.py build`. Do not edit b
 | `film-saturn-v-ignition` | Saturn V engines igniting (NASA, Apollo era) | 1960s | Public domain | 10.0 s | rocket, launch, apollo, engine, fire, ignition | `assets/library/footage/space/film-saturn-v-ignition.mp4` |
 | `film-saturn-v-liftoff` | Saturn V lifting off the pad (NASA, Apollo era) | 1960s | Public domain | 12.0 s | rocket, launch, liftoff, apollo, space, 1960s | `assets/library/footage/space/film-saturn-v-liftoff.mp4` |
 
-## data (5)
-
-### -
-
-| id | what | era | licence | size | tags | path |
-|---|---|---|---|---|---|---|
-| `demo-mix` | Demo mix for AudioSyncGallery: 85 BPM bed + noise 'narration' + whoosh |  | CC0 1.0 | 19.0 s | demo, test, sync | `audio/demo.wav` |
-| `demo-narration` | Demo 'narration': band-limited noise syllables |  | CC0 1.0 | 19.0 s | demo, test, narration | `audio/demo_narration.wav` |
+## data (3)
 
 ### naturalearth
 

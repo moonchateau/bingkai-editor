@@ -34,8 +34,8 @@ The layout at a glance (what Claude shows in a question's preview before anythin
 
 ## Prompt
 
-Fill in the `{…}` parts and add the line to your video request (see [the starters](../starters/)), or send it on its
-own inside a project you already have ("add this to the third section: …").
+Fill in the `{…}` parts and add the line to your edit notes, tied to the spoken line it belongs on ("on 'rents doubled':
+[block: …] …"), or send it on its own for a project you already have.
 
 ```text
 [block: specimen-interview] {NAME}, {ROLE}, in a deckle-edged print on {pink | mint} paper{, from INTERVIEW CLIP | PORTRAIT}, labelled "fig. {a}".
@@ -47,14 +47,15 @@ own inside a project you already have ("add this to the third section: …").
 [block: specimen-interview] A London cab driver, photographed by John Thomson in 1884, in a deckle-edged print on mint paper, labelled "fig. a".
 ```
 
-The narration it was built on (`video-projects/example-cab-brain/script.md`):
+The narration it was built on (the upstream example `example-cab-brain`):
 
 > On average, learning them takes about three years.
 
 ## What the agent builds
 
-Scene `driver` of `video-projects/example-cab-brain/storyboard.json`, as the agent wrote it (kept in step by
-`tools/py tools/examples/make_gallery.py`):
+Scene `driver` of the upstream example `example-cab-brain`, as the agent wrote it. In an edit it is a cutaway in `scenes`: it starts
+on a spoken word of the edited A-roll (unique `ctx` anchors: `tools/edit/anchor.py`) and the speaker returns when it
+ends (`end`, or the next scene's start):
 
 <!-- scene-json -->
 ```json
@@ -83,7 +84,7 @@ Scene `driver` of `video-projects/example-cab-brain/storyboard.json`, as the age
 
 ## Agent notes
 
-How Claude turns `[block: specimen-interview]` into a scene (the `vox-video` skill reads this section):
+How Claude turns `[block: specimen-interview]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** a real name and role from `RESEARCH.md`, and a picture of that person. A historical photograph of an unnamed person gets a description instead of a name.
 - **Storyboard:** `src` (a clip or a still), `fig`, `name`, `roles[]`, `ground` (one colour per person), `watermark` (a faint map or engraving), `grade` ("bw" or "native"), `startFromSec`. The label is there from the first frame (as measured); event `label` delays it.

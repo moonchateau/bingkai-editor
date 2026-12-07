@@ -7,15 +7,15 @@ description: Find, fetch and grow free-licence assets for Vox-style videos — p
 
 `public/assets/library/catalog.json` is the library: every entry says where the file comes from, its licence and how to
 check it. Git holds no media; files are downloaded from their source (or generated from a seed) when someone needs them.
-Read `public/assets/library/README.md` once. Inside a checkout of
-https://github.com/ilomon10/vox-style-animation (clone + `bash tools/setup.sh` if the working directory is not one).
+Read `public/assets/library/README.md` once. In an edit, the assets serve the plan (`PLAN.md`, the `talking-head-edit`
+skill): cutaway pictures, B-roll footage, cut-outs for overlays, music beds and SFX.
 
 ## Find and use
 ```
 tools/py tools/library/search.py "<words>" [--kind photos|engravings|portraits|documents|maps|cutouts|textures|marks|sfx|music|footage] [--era 19] [--fetch]
 tools/py tools/library/fetch.py --ids <id>[,<id>…]          # or --kind, --tags, --pack core, --for-project <slug>
 ```
-- In a storyboard: `"kit:<path>"` exactly as printed. `publish_project.py` fetches missing catalogued files by itself.
+- In a storyboard: `"kit:<path>"` exactly as printed. `tools/edit/publish.py` fetches missing catalogued files by itself.
 - Credit: PD/CC0 needs none (still good practice); CC BY entries (some music) print `ATTRIBUTION`: paste the line from
   `public/assets/library/CREDITS.md` into the video description.
 - Maps: `tools/py tools/library/make_maps.py country <ISO3> --project <slug> [--style paper|dark|line]`, and

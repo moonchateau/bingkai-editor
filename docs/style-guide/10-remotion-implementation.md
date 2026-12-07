@@ -9,21 +9,21 @@ The kit in `src/` implements this guide. Coding rules for contributors are in `s
 - Fonts come from `@remotion/google-fonts` (loaded in `src/tokens/fonts.ts`).
 
 ```bash
-npm install
-npm run studio                                         # Remotion Studio: galleries + proof shots
+bash tools/setup.sh                                    # node packages, Python tools, kit assets
+npm run studio                                         # Remotion Studio: the Edit composition
 npx tsc --noEmit                                       # typecheck
-npx remotion still  src/index.ts ProofVoxExplainer out/f120.png --frame=120
-npx remotion render src/index.ts ProofVoxExplainer out/vox.mp4               # 1920×1080
-npx remotion render src/index.ts ProofVoxExplainer out/vox-4k.mp4 --scale=2  # 3840×2160
+tools/py tools/edit/render.py <slug> --still 12.5      # one frame at timeline second 12.5
+tools/py tools/edit/render.py <slug>                   # 1920×1080 (--scale 2: 3840×2160)
 tools/py tools/textures/generate_textures.py         # regenerate procedural textures
-tools/py tools/analysis/compare.py epigenetics@5.8 out/f120.png   # style-match QA
 ```
 
 **Low-memory machine.** Run every Remotion command through `tools/remotion-locked.sh` with `--concurrency=2` or less, for example:
 
 ```bash
-tools/remotion-locked.sh render src/index.ts StoryboardVideo out/studio/<slug>.mp4 --props='{"project":"<slug>"}' --concurrency=2
+tools/remotion-locked.sh render src/index.ts Edit out/<slug>.mp4 --props=out/props-<slug>.json --public-dir=out/public-<slug> --concurrency=2
 ```
+
+`tools/edit/render.py` builds that command (a minimal public folder per project, the props in a file).
 
 The script takes a machine-wide `flock` on `out/.render.lock`, so parallel agents queue instead of running out of memory. The arguments are the same as `npx remotion`.
 
@@ -44,7 +44,6 @@ src/
               BoilText, CenterOutReveal, LineWipe, WipeOff, ChunkPopOn, NeonText, BigFigure, SlotReel
   explainer/  DrawPath, PencilRing, HandDrawnRing, MarkerRing, MarkerUnderline, SketchArrow, CrossOut, LeaderLine,
               InsetMagnifier, DotPop/DotField/ColorFlash, BarChart, MapRoute, TimelineMarker, Callout
-  gallery/    one visual test bench per area (EffectsGallery, CollageGallery, MotionGallery, TypeGallery, AnnotationGallery)
   audio/      cue files (useCues, cueFrame, OnCue), measured SYNC offsets, Narration/MusicBed/SongExcerpt/Sfx,
               AudioBars, Waveform, PulseOnBeat, LyricLine
   earworm/    voxEarworm devices: BlackCollageGround, TornPhoto, LabelStrip, KineticWord, KineticVoice,
@@ -53,27 +52,21 @@ src/
   earworm/fx/ sound-locked transitions (BlurThroughCut, SpinSwap, DipToBlack, Drop, NewsprintMaskWipe,
               MegaPullBack, SongIntro, GlitchCut), Multiplane crane, SpectrumBars, KickScope, NeedleMeter,
               BokehVisualizer, ElectricBeam, SparkBoil
-  studio/     storyboard engine: types + JSON Schema, resolve (word anchors → frames), Timeline, StoryAudio,
-              StoryboardVideo composition (duration from the cue file)
-  recipes/    12 scene recipes driven by storyboard data (RECIPES registry in index.ts, shared ctx helpers)
-  proof/      ProofPaperDesk, ProofDarkCollage, ProofVoxExplainer, ProofEditorial,
-              ProofEarworm + ProofEarwormB/C/D (private sync proofs of the whole episode)
+  scrapbook/  voxScrapbook devices: ScrapGround, Scrap, PlateFrame, SpecimenLabel, SourceLine, PaperSlide (doc 15)
+  studio/     the edit: types + JSON Schema, aroll (the A-roll picture and sound, jump-cut punch-ins), resolve (word
+              anchors → frames), Timeline (cutaways + implicit TalkingHead scenes), OverlayLayer, StoryAudio,
+              EditVideo (the `Edit` composition; duration from aroll.json)
+  recipes/    TalkingHead, 14 cutaway recipes, scrapbook/ (6), overlay/ (5 overlays); RECIPES and OVERLAYS in index.ts
 tools/
-  audio/      audio_features.py (per-frame features, tempo, beats) · transcribe.py (faster-whisper words) ·
-              make_cues.py (narration/music → cue JSON with refined onsets, stress, tempo map) ·
-              make_sfx.py (procedural SFX + peak sidecars, offline phone EQ) · make_demo_track.py ·
-              av_timeline.py (audio-visual timeline images) · av_sync.py (sync statistics) ·
-              extract_sfx.py (voice-safe SFX cut from a reference) · sfx_candidates.py (onsets away from speech)
-  analysis/   extract_frames.sh, frame_metrics.py, shots.py, contact_sheets.py, palette.py, compare.py,
-              sources_registry.py (sources.json + the git-ignored sources.local.json), frames.py (on-demand frames)
-  studio/     new_project.py · validate_storyboard.py · publish_project.py · recue.py (re-time to a new recording)
-  voice/      scratch_vo.py (Kokoro TTS scratch voice-over + cues) · recording_guide.py · measure_pace.py
+  edit/       new_project.py · transcribe.py (faster-whisper words) · rough_cut.py (edit.json) · anchor.py ·
+              validate.py · publish.py (conform the A-roll, sound, cues, assets) · render.py · status.py ·
+              description.py (YouTube chapters + attributions) · common.py · storyboard.py (resolver mirror)
+  audio/      audio_features.py (per-frame features, tempo, beats) · make_cues.py (music → cue JSON with beats) ·
+              make_sfx.py (procedural SFX + peak sidecars)
   source/     source_images.py (PD/CC/gov images + credits, optional cut-out) · source_music.py · make_bed.py
-  assets/     make_cutouts.sh · cutout_recipes.sh · scissor_cut.py · ai_cutout.py ·
-              extract_assets.py (cut a reference into grounds, props, marks, type, fx, frames)
+  assets/     make_cutouts.sh · cutout_recipes.sh · scissor_cut.py · ai_cutout.py
   library/    catalog.py · fetch.py · search.py · add.py · stage.py · make_marks.py · make_maps.py (the asset catalog)
-  reference/  ingest.py · scan.py (a user's reference → assets for their project)
-  examples/   build_example.py   ·   dev/ release_audit.py   ·   setup.sh · doctor.py · py · lock.sh
+  dev/        smoke_test.sh · make_test_footage.py · release_audit.py   ·   setup.sh · doctor.py · py · lock.sh
   textures/   generate_textures.py, earworm_textures.py
 remotion-locked.sh  every Remotion command, one at a time
 ```
@@ -114,8 +107,6 @@ remotion-locked.sh  every Remotion command, one at a time
 - `DesignSpace` lays out a 1920×1080 box and scales it to the composition size. Text and SVG re-rasterise sharp at 4K.
 - Effects that must be native-resolution (grain, weave, vignette, CA offsets) live in `FilmFinish`, outside `DesignSpace`, and multiply design px by `useStage().u`.
 - Raster assets need ≥ 2× their design size for 4K.
-
-**Portrait (Shorts).** `DesignSpace` lays children out on the active design size: 1920×1080 by default, or 1080×1920 inside `DesignSizeProvider` / with `design={DESIGN_PORTRAIT}`. `useStage().u` follows the active design width. In a `format: "short"` storyboard each scene gets the size of its recipe's layout. Portrait recipes fill the frame; a landscape recipe is drawn as a centred band at `DESIGN_BAND_SCALE` (×0.63, Vox's measured value), and `RecipeFrame` draws the look's paper over the whole portrait frame. Landscape storyboards render exactly as before.
 
 ## Component reference (key props; all times in frames, relative to the enclosing Sequence)
 
@@ -249,25 +240,29 @@ Cut-outs shipped in `public/assets/cutouts/` (see its `SOURCES.md`): `victorian-
 
 ### Storyboard engine (`src/studio`) and recipes (`src/recipes`): spec in [14-production-pipeline.md](14-production-pipeline.md)
 
-A whole video is data: `video-projects/<slug>/storyboard.json`. `tools/studio/publish_project.py` copies it with its voice-over, cues and assets to `public/projects/<slug>/`, and one composition renders it.
+A whole edit is data: `video-projects/<slug>/edit.json` (the cut) and `storyboard.json` (cutaways, overlays, sound).
+`tools/edit/publish.py` conforms the A-roll and copies it with the cues, the storyboard and its assets to
+`public/projects/<slug>/`, and one composition renders it.
 
 | API | Use |
 |---|---|
-| `StoryboardVideo` (composition, `props: {project}`) | `calculateStoryboardMetadata` loads `storyboard.json` + `vo.cues.json`, resolves every anchor, probes assets, and sets fps and duration (the `end` scene start + `tailSec`) |
-| `resolveStoryboard()` (`resolve.ts`) | anchors → frames. `{word, nth, edge, offset, kind}` goes through `cueFrame` plus the offset of its `kind` (`cut`, `object`, `text`, `pop`, `title`, `caption`, `lyric`, `name`, `exit`, `phrase`, `highlight`, `lowerThird`) from the storyboard's sync profile. Other forms: `{after: sceneId}`; `{sec}` (music-only passages); `{end}`. SFX path items are shifted by their sidecar `peakSec`, so the **peak** lands on the anchor. Chapter holes (`transitionIn.hole`) and the profile's bed defaults are baked into the resolved music tracks |
-| `SYNC_PROFILES`, `MIX_PROFILES`, `profileOf(profile, look)`, `bedDefaults` (`src/audio/profiles.ts`) | the `earworm` profile (= `SYNC` + `AUDIO_DEFAULTS`, unchanged) and the `standard` profile measured on the 2019–26 sample (doc 11 §10). `voxEarworm` or no look → `earworm`; any other look → `standard` |
-| `Timeline` | the scenes as `Sequence`s on the resolved cut frames. A sound-locked transition (`blurThrough`, `spinSwap`, `dip`, `drop`, `glitchCut`) wraps each cut with its own SFX |
-| `StoryAudio` | `Narration`, `MusicBed` (measured ride: bed ≈ −10 dB under voice, swells in gaps), `SongExcerpt`, `SfxAtPeak` |
-| `RECIPES` (`src/recipes/index.ts`) | recipe name → `{component, events}`. A scene's `recipe` picks the component; its `props` pass through. Prop keys named `at`, `until` or `*At` hold anchors |
-| `ShortCaptions` (`src/studio/ShortCaptions.tsx`) | burned-in karaoke captions for `format: "short"`, built from the voice cue words (spec: `analysis/vox-shorts.md` §7a). Every style value is in `SHORT_CAPTION_STYLE` |
-| `SafeArea` (`src/studio/SafeArea.tsx`) | QA overlay of the area Vox keeps its text inside (`SHORTS_SAFE_AREA`), with storyboard `debug.safeArea` |
+| `Edit` composition (`EditVideo.tsx`, `props: {project, preview?}`) | `calculateEditMetadata` loads `storyboard.json`, `vo.cues.json` and `aroll.json`, resolves every anchor, probes assets, and sets fps and duration (the A-roll + `end.tailSec`). `preview` drops grain, weave, dust and pulse |
+| `ARollProvider`, `ARollPicture`, `ARollAudio` (`aroll.tsx`) | the conformed A-roll: one muted `OffthreadVideo` seeked to the timeline frame, scaled about `aroll.face` for punch-ins (jump cuts alternate when `jumpCuts: "alternate"`), or in a torn-edge side panel; the sound is `aroll.wav` |
+| `resolveStoryboard()` (`resolve.ts`) | anchors → frames. `{word, ctx, nth, edge, offset, kind}` finds the word in the edited A-roll's cues plus the offset of its `kind` from the sync profile. Other forms: `{seg}`, `{after}`, `{sec}`, `{end}`. Gaps between scenes become `TalkingHead` scenes; overlays resolve on their own. SFX are shifted by their sidecar `peakSec`, so the **peak** lands on the anchor |
+| `SYNC_PROFILES`, `MIX_PROFILES`, `profileOf(profile)`, `bedDefaults` (`src/audio/profiles.ts`) | `talking` (the default: phrase-led cuts, bed −16 dB ridden, about 3 SFX/min), and the measured `earworm`, `standard` and `scrapbook` profiles (doc 11 §10) |
+| `Timeline` | the scenes as `Sequence`s on the resolved cut frames. A sound-locked transition (`blurThrough`, `spinSwap`, `dip`, `drop`, `glitchCut`) wraps each cut with its own SFX. Cutaways get the look's `FilmFinish`; the speaker does not (unless `aroll.finish: "grain"`) |
+| `OverlayLayer` | the overlays over the picture, each in its own `Sequence` |
+| `StoryAudio` | `ARollAudio`, `MusicBed` (ridden under the speaker), `SongExcerpt`, `SfxAtPeak`, footage sound |
+| `RECIPES`, `OVERLAYS` (`src/recipes/index.ts`) | recipe name → `{component, events}`. A scene's or overlay's `recipe` picks the component; its `props` pass through. Prop keys named `at`, `until` or `*At` hold anchors |
 | `RecipeCtx` (`src/recipes/shared.tsx`) | what every recipe gets: scene frames, resolved `events` (`ev(ctx, id, fallback)`, `evUntil`), cues, missing assets, seed. Helpers: `SafePhoto` / `SafeCutout` (labelled placeholder + one console warning when an asset is missing), `Unfold`, `CapsLine`, `RecipeFrame` (`ground: "auto" \| "collage" \| "theme" \| "none"`, `paper?`: `auto` keeps the black collage on `voxEarworm` and draws the look's paper on `voxLight`) |
 
 **Adding a recipe.**
 1. Write a component in `src/recipes/` from kit devices only. Use tokens, the 12 drawings/s clock, and `ev()` for every time.
-2. Register it in `RECIPES` with its event ids.
-3. Add its props to the schema (`src/studio/storyboard.schema.json`) and to the recipe table in doc 14 §3.
-4. Exercise it in a storyboard (a copy of `video-projects/example-time-zones` is a quick start) and look at the stills.
+2. Register it in `RECIPES` (a cutaway) or `OVERLAYS` (drawn over the picture on a transparent frame) with its event ids.
+3. Add it to the recipe enum of the schema (`src/studio/storyboard.schema.json`), to `tools/edit/storyboard.py` if it
+   needs a new event kind, and to the tables in doc 14 §3.3 / §4.
+4. Exercise it in a project (the smoke test's footage is a quick start: `bash tools/dev/smoke_test.sh`, then edit
+   `video-projects/smoke-test/storyboard.json`) and look at the stills (`render.py --still`).
 
 ## Recipe → code
 
@@ -294,13 +289,14 @@ A whole video is data: `video-projects/<slug>/storyboard.json`. `tools/studio/pu
 
 | Tool | What it does |
 |---|---|
-| `tools/analysis/compare.py ref render` | side-by-side + palette ΔE (< 10 good, < 6 very close), black/white points, saturation, warmth, grain σ, edge density. The reference can be `video@seconds` |
-| `tools/analysis/frame_metrics.py` + `shots.py` | run them on **your own render** to check pacing (shot lengths, cuts per minute), held-frame share and cadence. Put the MP4 in `tools/analysis/sources.json` first |
-| `tools/analysis/contact_sheets.py strip <id> a b` | a full-frame-rate strip of your render, to check stepping and easing frame by frame |
-| `tools/studio/validate_storyboard.py <slug>` | before rendering: anchors found, assets present and credited, cut spacing, on-screen text time (≥ 0.6 s), no beat-locked cuts under narration |
-| `tools/audio/av_timeline.py <id>` + `av_sync.py` | after rendering: picture events against word onsets, stresses and beats (doc 11 rules) |
-| `out/proof/earworm*/measure_events*.py` | the event detectors used for the sync proofs. They are memory-light: 320 × 180 frames, loaded lazily |
-| galleries | each component area renders on its own test bench |
+| `tools/edit/validate.py <slug>` | before rendering: anchors found, assets present and credited, cut spacing and flash frames, on-screen text time (≥ 0.6 s), the SFX budget, the speaker's share of the video |
+| `tools/edit/render.py <slug> --sheet` | a draft render and a contact sheet of every cutaway and overlay, 0.4 s after it starts |
+| `tools/edit/render.py <slug> --still <sec>` | full-quality stills at timeline seconds (repeatable) |
+| `tools/edit/render.py <slug> --range a-b` | a stretch of the video |
+| `bash tools/dev/smoke_test.sh` | the whole pipeline on generated footage, with assertions |
+
+The style-match tools (palette ΔE against reference frames, pacing and stepping metrics, sync statistics) are in the
+upstream project's `tools/analysis/`.
 
 ## Performance notes
 

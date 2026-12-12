@@ -18,7 +18,7 @@ Torn prints unfold one by one from alternating hinges; a keyword pops over them.
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -120,7 +120,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: photo-collage]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: photo-collage]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `items[]` (`src`, `x, y, w, h` following each picture's aspect, `rotate`; six default slots when left out), `title`. An item's `at` (a word anchor) unfolds it on its noun; the rest unfold every 5 f. Event `title` on the spoken word (kind `text`).
 - Keep the centre free for the title; use pictures from the period the line talks about.

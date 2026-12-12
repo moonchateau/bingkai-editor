@@ -19,7 +19,7 @@ A page rises into frame, the camera pushes in, and a rubber stamp lands the numb
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -88,7 +88,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: stamped-stat]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: stamped-stat]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `value`, `caption`, `sub` (short caps lines), `ink`, `rotate` (default −8°), `page` (an ephemera image, default a drawn ledger page), `ground`. Event `stamp` a few frames after the spoken number (the reference: readable +18 f).
 - **Sound:** add `{"src": "stamp_thud", "at": <the stamp's anchor>, "peak": true}` to `sfx`.

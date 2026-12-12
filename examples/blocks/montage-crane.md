@@ -19,7 +19,7 @@ One camera tilt down through a stack of prints and cut-outs, each crossed as its
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -110,7 +110,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: montage-crane]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: montage-crane]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `items[]` in spoken order, each with `at` (a word anchor on its noun), `src`, `cutout: true` for PNG cut-outs, `w, h` (follow the aspect), `label` (caps, ≤ 16 letters). Keys closer than ~0.5 s rush the camera: key the first item on an earlier word.
 - **Assets:** cut-outs read best (`search.py <noun> --kind cutouts`; make one with `tools/library/add.py cutout <id>`).

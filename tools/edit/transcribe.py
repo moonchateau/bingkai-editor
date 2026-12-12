@@ -7,8 +7,9 @@ Writes video-projects/<slug>/transcript/<source>.words.json and <source>.md (a r
 Words carry `start`/`end` (whisper), `onset` (the speech-energy attack near the start: whisper starts are often early)
 and `stress` (the loudest syllable). Skips a source whose transcript is newer than its file (--force redoes it).
 
-Model: project.json "whisper" (default `small`; `medium` or `large-v3` are more accurate and slower; `*.en` models are
-English-only). Language: project.json "language" or --lang (default: detected from the first 30 s).
+Model: project.json "whisper" (new projects: `small` for English or an undetected language, `medium` for any other
+`--lang`; `medium` or `large-v3` are more accurate and slower; `*.en` models are English-only).
+Language: project.json "language" or --lang (default: detected from the first 30 s).
 The script's names and rare words are given to whisper as a glossary, so they come out spelled as in the script.
 Speed on a laptop CPU, `small`: roughly 3-6x faster than real time. Models download on first use (~250-1500 MB).
 """

@@ -74,7 +74,8 @@ def main():
         f.write(script)
 
     title = a.title or a.slug.replace("-", " ").capitalize()
-    proj = {"slug": a.slug, "title": title, "fps": fps, "language": a.lang, "whisper": "small", "sources": sources,
+    # small is reliable for English; other languages (Indonesian above all: reduplication, loanwords) need medium
+    proj = {"slug": a.slug, "title": title, "fps": fps, "language": a.lang, "whisper": "small" if a.lang in (None, "en") else "medium", "sources": sources,
             "audio": {"loudness": -16, "truePeak": -1.5, "highpass": 70, "denoise": False, "channel": "mix"},
             "conform": {"height": 1080, "crf": 18, "preset": "veryfast"},
             "cut": {"maxGap": 0.45, "pad": 0.12, "retakes": True, "fillers": False}}

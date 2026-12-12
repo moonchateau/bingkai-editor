@@ -18,7 +18,7 @@ Bars grow to their values on the spoken number, each labelled.
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -101,7 +101,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: data-bars]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: data-bars]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `mode: "bars"`, `label`, `bars[{label, value, display}]` (2–5). Event `count` on the first spoken number (kind `object`).
 - **Facts:** every value comes from `RESEARCH.md`.

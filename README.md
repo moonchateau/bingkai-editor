@@ -1,8 +1,8 @@
 # Bingkai editor: talking-head videos in the Vox style
 
 An editing tool for **Bingkai**, a long-form talking-head YouTube channel in Bahasa Indonesia. You record yourself
-reading a script, and hand the raw landscape recording and the script to Claude Code. It cuts the recording and builds
-the visual edit on top, in the Vox look:
+reading a script, and hand the raw landscape recording and the script to a coding agent (Claude Code, or Gemini in
+Google Antigravity). It cuts the recording and builds the visual edit on top, in the Vox look:
 
 - **the cut:** retakes, false starts, stutters, off-script chatter and long pauses removed, with a report of every
   removal for you to approve;
@@ -11,6 +11,9 @@ the visual edit on top, in the Vox look:
   for how-it-works explanations), B-roll footage, inserted clips with their own sound, chapter tags, an end card;
 - **the sound:** your voice levelled to −16 LUFS, a music bed ridden under you, sound effects on the graphics;
 - **the hand-off:** the rendered MP4 (1080p or 4K) and a YouTube description block with chapters and credits.
+
+The look stays one (black collage ground, black-and-white cut-outs, condensed caps); the accent colour is picked per video
+from seven palettes matched to topics (`"palette"` in the storyboard, [doc 16 §6](docs/style-guide/16-talking-head.md)).
 
 Everything is data: `edit.json` is the cut, `storyboard.json` is the graphics and sound, and every time in it is a
 **spoken word**, never a frame. Change the cut and every graphic moves with its word.
@@ -22,11 +25,11 @@ measured frame by frame on Vox's videos. Not affiliated with Vox Media ([NOTICE.
 
 ```bash
 bash tools/setup.sh              # once (Linux, macOS, or Git Bash on Windows): node packages, Python tools, kit assets
-claude                           # then: "edit my video: D:/raw/ep12.mp4, script D:/raw/ep12.md"
+claude                           # or open the folder in Antigravity; then: "edit my video: D:/raw/ep12.mp4, script D:/raw/ep12.md"
 ```
 
 Read [GETTING_STARTED.md](GETTING_STARTED.md) for the whole workflow, what you approve along the way and how to ask for
-changes.
+changes, and [NEW_VIDEO.md](NEW_VIDEO.md) for the step-by-step checklist of a new Bingkai video.
 
 Needs Node.js 18+, Python 3.10+, FFmpeg and git; ImageMagick 7 is optional (picture grading falls back to Pillow).
 `tools/py tools/doctor.py` checks the machine. Long videos need disk space for the conformed A-roll and renders
@@ -57,7 +60,7 @@ levels) in [doc 16](docs/style-guide/16-talking-head.md).
 
 | Skill | Use |
 |---|---|
-| `talking-head-edit` | the whole edit, from raw recording to final render (`.claude/skills/talking-head-edit/SKILL.md`) |
+| `talking-head-edit` | the whole edit, from raw recording to final render (`.agents/skills/talking-head-edit/SKILL.md`) |
 | `vox-assets` | finding, fetching and adding free-licence pictures, footage, maps, music and sound effects |
 
 ## Repository map

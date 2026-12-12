@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { voxLight } from "../tokens/colors";
+import { voxEarworm, voxLight } from "../tokens/colors";
 import { useTheme } from "../tokens/theme";
 import { typeStyle, voxLightType } from "../tokens/type";
 import { capTrim } from "./shared";
@@ -35,7 +35,7 @@ export const SourceLine: React.FC<SourceLineProps> = ({ text, x = 93, y = 1026, 
   const role = (variant ?? (light ? "serif" : "sans")) === "serif" ? voxLightType.source : voxLightType.small;
   const c = cap ?? role.cap;
   // AM chart source: cream #f3efdb on the dark ground
-  const ink = color ?? (light ? voxLight.sourceInk : "#f3efdb");
+  const ink = color ?? (light ? voxLight.sourceInk : voxEarworm.sourceInk); // cream #f3efdb on black, grey ink on paper
   return (
     <div style={{ position: "absolute", left: x, top: y - c, whiteSpace: "nowrap", ...capTrim, ...typeStyle({ ...role, cap: c, color: ink, leading: 1 }), ...style }}>{text}</div>
   );

@@ -19,7 +19,7 @@ A scanned page on the collage; a highlighter sweeps a passage and hand rings lan
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -133,7 +133,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: document-highlight]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: document-highlight]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Coordinates:** `box` places the page (design px, the scan's aspect). Highlights and rings are in design px: `box.x + page_x × box.w / image_width` (same for y). Look at the scan first and measure the passages.
 - **Storyboard:** `src`, `box`, `highlights[{x, y, w, h, at}]` (kind `highlight`), `rings[{cx, cy, rx, ry, at}]` (the word that names each part), `source` (the publication, bottom-left: keep it clear of the page). Text pages also take `readAlong`, `isolate` and `push` (doc 14 §3).

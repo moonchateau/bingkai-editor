@@ -18,7 +18,7 @@ A word or number fills the frame, with an optional small torn photo tucked besid
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -92,7 +92,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: giant-word-card]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: giant-word-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): spell the number as spoken; the number itself must be in `RESEARCH.md` (keep qualifiers such as "by one count").
 - **Storyboard:** `text` (1–2 words or a number), `ground: white|black`, optional `photo` + `photoBox` (design px) that never covers the letters. Event `photo` on the noun it shows (kind `object`).

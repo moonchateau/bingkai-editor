@@ -20,7 +20,7 @@ The next scene arrives on its own sheet of paper from a corner, or the current s
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -108,7 +108,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: paper-sheet-slide]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: paper-sheet-slide]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** on the INCOMING scene, `"transitionIn": {"kind": "paperSlide", "variant": "in" | "out", "corner": "bl" | "br" | "tl" | "tr"}`. "in": 10 f, ease-out, the sheet rotates −25° → 0. "out": 12 f, accelerating, the old sheet turns +12° as it leaves.
 - **Sound:** a paper swoosh peaks 2 f (in) or 4 f (out) after the move starts; `"sfx": false` mutes it (the reference keeps it on some slides only: watch the SFX budget).

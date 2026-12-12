@@ -3,7 +3,7 @@
 The editor takes **two inputs**: the raw landscape recording of a speaker (one or more camera files) and the script they
 read from. It produces a finished long-form video: the speaker, cut tight, with text, cutaways (illustrations, photos,
 footage, clips), graphics over the speaker, music and sound effects in the Vox look. The agent playbook that runs all of
-it is `.claude/skills/talking-head-edit/SKILL.md`; the editing rules are doc 16.
+it is `.agents/skills/talking-head-edit/SKILL.md`; the editing rules are doc 16.
 
 ## 0 · The idea in one paragraph
 
@@ -98,6 +98,8 @@ TypeScript: `src/studio/types.ts`. JSON Schema: `src/studio/storyboard.schema.js
 
 ```jsonc
 { "version": 2, "title": "Why rent keeps rising", "fps": 30, "look": "voxEarworm",
+  "palette": "oranye",                                     // accent family by topic (doc 16 §6); default "periwinkle"
+  "ground": "black",                                       // "paper": white-paper cutaways, ink flipped (doc 16 §6)
   "profile": "talking",                                    // default; sync and mix rules (doc 11 §10, doc 16 §5)
   "aroll": { "face": {"x": 0.5, "y": 0.35},                // where the face is (fractions of the frame): punch-ins zoom here
              "punch": 1.15, "jumpCuts": "alternate",       // "none": no punch-in on jump cuts
@@ -180,7 +182,7 @@ off, default 4 s). Positions are design px (1920×1080); `side` puts the graphic
 | Overlay | Props | Events (default) |
 |---|---|---|
 | `LowerThird` | `name`, `role?`, `variant?`, `bar?`, `exit?`, `x?`, `baselineY?` | none. Anchor kind `lowerThird`; 4–6 s |
-| `KeywordPop` | `text` (≤ 3 words), `sub?`, `style: "strip"\|"kinetic"`, `side`, `x?`, `y?` | `pop` (overlay start; kinetic pops on the stressed syllable: kind `pop`) |
+| `KeywordPop` | `text` (≤ 3 words), `sub?`, `style: "strip"\|"kinetic"` (kinetic: accent caps on a charcoal plate), `side`, `x?`, `y?` | `pop` (overlay start; kinetic pops on the stressed syllable: kind `pop`) |
 | `PhotoPop` | `src` (image or clip), `cutout?`, `side`, `w`, `h`, `x?`, `y?`, `rotate?`, `grade: "bw"\|"color"\|"none"`, `caption?`, `credit?`, `startFromSec?` | `caption` |
 | `BulletList` | `title?`, `items[]` (≤ 5, ≤ 4 words each), `side`, `x?`, `y?`, `numbered?` | `title`, `item0` … `item4` (default 18 f apart; anchor each on the word that names the point, kind `text`) |
 | `ChapterTag` | `title`, `number?` | none. 4–8 s at the start of a chapter |

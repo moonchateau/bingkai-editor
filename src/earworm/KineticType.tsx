@@ -3,6 +3,7 @@ import { rand } from "../lib/random";
 import { useDrawingFrame } from "../lib/time";
 import { hexToRgb } from "../effects/shared";
 import { voxEarworm } from "../tokens/colors";
+import { resolveColor, usePalette } from "../tokens/palettes";
 import { earwormType, typeStyle, type TypeRole } from "../tokens/type";
 import { capTrim } from "../type/shared";
 import { distressMask } from "./shared";
@@ -37,6 +38,7 @@ export const KineticWord: React.FC<KineticWordProps> = ({
   text, delay = 0, until, glitch, glitchFrames, x = 960, y = 540, role = earwormType.keyword, color, rgbSplitPx = 6, seed = "kw", style,
 }) => {
   const f = useDrawingFrame();
+  const pal = usePalette();
   if (f < delay || (until !== undefined && f >= until)) return null;
   const c = color ?? role.color;
   const gf = glitchFrames ?? (glitch === "rgb" ? 4 : 4);
@@ -47,7 +49,7 @@ export const KineticWord: React.FC<KineticWordProps> = ({
   const place: React.CSSProperties = { position: "absolute", left: x, top: y - role.cap / 2, transform: "translateX(-50%)" };
 
   if (glitch === "rgb" && inLeadIn) {
-    const [r, g, b] = hexToRgb(c.length === 7 ? c : "#ffffff");
+    const [r, g, b] = hexToRgb(resolveColor(c, pal));
     const j = (k: string) => (rand(`${seed}-${k}-${di}`) * 2 - 1) * rgbSplitPx * (1 - (f - delay) / gf);
     const layer = (col: string, dx: number, dy: number) => (
       <div style={{ ...place, ...base, color: col, mixBlendMode: "screen", transform: `translate(calc(-50% + ${dx}px), ${dy}px)` }}>{text}</div>

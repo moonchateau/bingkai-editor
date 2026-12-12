@@ -12,7 +12,7 @@ reports, frame citations, a cross-series coverage study of six official Vox vide
 - The edit: `src/studio` (A-roll, storyboard engine) and `src/recipes` (cutaway recipes and overlays, listed in doc 14 §3.3 and §4).
 
 **Editing a video?** Give the agent the raw recording and the script. It follows the `talking-head-edit` skill
-(`.claude/skills/talking-head-edit/SKILL.md`):
+(`.agents/skills/talking-head-edit/SKILL.md`):
 1. rough cut: retakes, stutters, off-script talk and long pauses removed; you approve the cut;
 2. a visual plan from the edited transcript ([16](16-talking-head.md)); you approve it;
 3. licensed assets, music and SFX ([09](09-assets.md));

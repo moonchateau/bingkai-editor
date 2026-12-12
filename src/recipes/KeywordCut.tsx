@@ -1,5 +1,6 @@
 import React from "react";
 import { KineticWord } from "../earworm";
+import { voxEarworm } from "../tokens/colors";
 import { RecipeFrame, SafeCutout, SafePhoto, ev, evUntil, type RecipeProps } from "./shared";
 
 export type KeywordCutProps = {
@@ -27,7 +28,7 @@ export const KeywordCut: React.FC<RecipeProps<KeywordCutProps>> = ({ ctx, src, c
         <SafePhoto ctx={ctx} src={src} x={photoX} y={150} width={880} height={780} rotate={left ? -1.5 : 1.5} grade={grade} slam seed={`${ctx.seed}-ph`} />
       )}
       <KineticWord text={word} delay={ev(ctx, "pop", 1)} until={evUntil(ctx, "pop")} x={wordX} y={sub ? 500 : 540} glitch="white" seed={`${ctx.seed}-w`} />
-      {sub && <KineticWord text={sub} delay={ev(ctx, "sub", ev(ctx, "pop", 1) + 8)} x={wordX} y={650} role={{ font: "CONDENSED", cap: 48, weight: 600, color: "#BEBDBE", leading: 1, uppercase: true }} seed={`${ctx.seed}-s`} />}
+      {sub && <KineticWord text={sub} delay={ev(ctx, "sub", ev(ctx, "pop", 1) + 8)} x={wordX} y={650} role={{ font: "CONDENSED", cap: 48, weight: 600, color: voxEarworm.onGroundText, leading: 1, uppercase: true }} seed={`${ctx.seed}-s`} />}
     </RecipeFrame>
   );
 };

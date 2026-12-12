@@ -3,6 +3,7 @@ name: talking-head-edit
 description: Edit a long-form talking-head YouTube video in the Vox style from the raw landscape recording and the script the speaker read. Rough cut (retakes, stutters, off-script talk, long pauses removed), then text, cutaways, B-roll footage, inserted clips, illustrations, overlays, music and sound effects, rendered with this repo's Remotion kit. Use whenever the user hands over a raw recording (and a script), asks to edit, cut or re-cut a video, add graphics, footage, a clip or SFX to an edit, asks where a project stands, or pastes a `[block: …]` line for a project.
 argument-hint: "<raw video path(s)> <script path>  (add 'autopilot' to skip the checkpoints)"
 ---
+<!-- generated from .agents/skills/talking-head-edit/ by tools/dev/sync_skills.py: edit the source, then re-run it -->
 
 # Talking-head edit: raw recording + script → finished video
 
@@ -78,7 +79,8 @@ needs a `CREDITS.md` line naming the file; ask the user whether they own or lice
 tools/py tools/edit/anchor.py <slug> --transcript     # TIMELINE.md: the edited transcript, phrase by phrase, with timecodes
 ```
 
-Write `PLAN.md` from `TIMELINE.md` following doc 16 §2–§3: one section per chapter, one row per visual idea (timecode,
+Write `PLAN.md` from `TIMELINE.md` following doc 16 §2–§3. Open it with the palette for this video, picked by topic
+(doc 16 §6), and set it as the storyboard's `palette`. Then one section per chapter, one row per visual idea (timecode,
 the line, the treatment, the asset, the sound). Pace it by doc 16 §1: something changes every 5–10 s, the speaker on
 screen 55–80 % of the time, a visual inside the first 10 s, chapters marked, one or two emphasis pops a minute.
 

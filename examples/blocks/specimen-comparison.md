@@ -20,7 +20,7 @@ Two specimens on one sheet, split by a dashed rule, each with its fig. letter, a
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -121,7 +121,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: specimen-comparison]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: specimen-comparison]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `left` / `right` (`fig`, `title`, `src`, `callouts[]`), `legend[]`, `ground`, `reveal: "split"` (default) or `"pullback"` (start close on the left, pull back ×1.6 → 1 in 10 f). Events `left`, `right` (on the word that starts the second group, kind `object`), `callouts`.
 - **Facts:** both halves' claims come from `RESEARCH.md`; keep the callouts to two short lines each.

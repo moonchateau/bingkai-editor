@@ -12,6 +12,7 @@
  * the storyboard fps), an A-roll segment, a scene id, or seconds. Changing the cut (edit.json) re-times the whole video.
  * JSON Schema: src/studio/storyboard.schema.json.
  */
+import type { GroundName, PaletteName } from "../tokens/palettes";
 export type EventKind =
   | "cut" // keyword cut: word onset, offset 0
   | "object" // collage / object entrance: onset +1
@@ -154,6 +155,10 @@ export type Storyboard = {
   /** = the project fps (the camera's frame rate) */
   fps: number;
   look?: Look;
+  /** accent palette of the Earworm look (src/tokens/palettes.ts; doc 16 §8). Default "periwinkle", the measured one */
+  palette?: PaletteName;
+  /** ground of the cutaways: "black" (default, the measured collage) or "paper" (Earworm's white paper, ink flipped) */
+  ground?: GroundName;
   /** sync + mix defaults (src/audio/profiles.ts). Default "talking" (speaker on camera, bed ridden well under the voice) */
   profile?: "talking" | "earworm" | "standard" | "scrapbook";
   aroll?: ARollStyle;

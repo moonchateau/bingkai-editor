@@ -19,7 +19,7 @@ A route draws across a base map through its waypoints, then a label names what c
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -123,7 +123,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: map-route]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: map-route]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Base map:** `tools/py tools/library/make_maps.py region <name> --box lon0,lat0,lon1,lat1 [--time-zones] --project <slug>` or `make_maps.py country <ISO3> --project <slug>` (Natural Earth, public domain); add it to the project's `build.json` so `build_example.py` can rebuild it.
 - **Waypoints:** `make_maps.py locate <map.png> --at lon,lat … --mapbox x,y,w` prints them in design px.

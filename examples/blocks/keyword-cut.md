@@ -18,7 +18,7 @@ One word slams onto a torn photo exactly on the spoken word, with a small line u
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -93,7 +93,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: keyword-cut]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: keyword-cut]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): stress the keyword (`*Noon*`); start the scene on the sentence's first word.
 - **Storyboard:** `src`, `word` (caps, ≤ 10 letters reads best), `sub`, `side: left|right` (the side away from the photo's subject). Events `pop` on the keyword (kind `pop`) and `sub` on the word the small line names (kind `object`).

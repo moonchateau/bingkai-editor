@@ -3,6 +3,7 @@
  * reference frames (see analysis/*.md §3 and docs/style-guide/02-color.md).
  * Ink is NEVER pure black and paper is NEVER pure white in any of the three styles.
  */
+import { paletteVar } from "./palettes";
 
 /** Warm "paper desk" scrapbook (Porsche documentary). One accent: lemon highlighter yellow. */
 export const paperDesk = {
@@ -142,12 +143,14 @@ export const voxEarworm = {
   slip2: "#343233", // song-tag slip
   whitePaper: "#F6F6F6", // the alternate white-paper ground (fibre σ≈3–4)
   tornWhite: "#E1E3E5", // torn paper border around photo cut-outs
-  accent: "#6B74DE", // periwinkle (#656ED8–#7480F1 measured): data, key words, X marks, cables
-  accentDeep: "#4D5092", // credit lines (accent at ≈68 %)
-  indigo: "#3A4A89", // cables, vinyl labels (#4F538A)
-  glowCore: "#8A92DB", // audio-visualizer core
-  glowBody: "#414AA6",
-  glow: "#2A3293",
+  // the accent family is a CSS variable set per video by the storyboard `palette` (src/tokens/palettes.ts); the fallback
+  // is the measured periwinkle family
+  accent: paletteVar("accent"), // periwinkle #6B74DE (#656ED8–#7480F1 measured): data, key words, X marks, cables
+  accentDeep: paletteVar("accentDeep"), // #4D5092: credit lines (accent at ≈68 %)
+  indigo: paletteVar("indigo"), // #3A4A89: cables, vinyl labels (#4F538A)
+  glowCore: paletteVar("glowCore"), // #8A92DB: audio-visualizer core
+  glowBody: paletteVar("glowBody"), // #414AA6
+  glow: paletteVar("glow"), // #2A3293
   offWhite: "#BEBDBE", // distressed caption / title type
   kinetic: "#DDDDDB", // full-bleed kinetic words of archival voices
   wood: "#D7D7D5", // distressed wood-type letters
@@ -156,7 +159,19 @@ export const voxEarworm = {
   displayDark: "#161616", // giant word on white paper
   white: "#FFFFFF", // tags, lyric lines (on black only)
   tape: "#050505", // black tape under sub-labels
-  underline: "#F8F005", // the ONE yellow: end-card marker underline
+  underline: paletteVar("underline"), // #F8F005, the ONE yellow: end-card marker underline (the accent in `kunyit`)
+  alert: paletteVar("alert"), // broken link X, lost packet: data red #C03D40, or tornWhite where the accent is near red
+  alertInk: paletteVar("alertInk"), // text on an alert fill
+  alertLine: paletteVar("alertLine"), // a broken link's line
+  // ink for what is drawn straight on the ground: the measured values on black, near-black ink on the paper ground
+  // (storyboard `ground`, src/tokens/palettes.ts). Strips, tapes and fills keep their own fixed colours.
+  onGround: paletteVar("onGround"), // #E1E3E5 (tornWhite): icons, rules, dots
+  onGroundText: paletteVar("onGroundText"), // #BEBDBE (offWhite): labels and captions on the ground
+  onGroundSoft: paletteVar("onGroundSoft"), // #A5A5A5 (labelGrey): secondary labels, dashed outlines
+  groundFill: paletteVar("groundFill"), // #181818 (groundScrap): inside an icon
+  paperTag: paletteVar("paperTag"), // #E1E3E5: a paper scrap on the ground (packets, strip pieces)
+  paperTagInk: paletteVar("paperTagInk"), // #161616: its ink
+  sourceInk: paletteVar("sourceInk"), // #F3EFDB: source line under a document
 } as const;
 
 /** House packaging measured on the 2019–26 sample (analysis/vox-framework-coverage.md §6.2): lower third, credits

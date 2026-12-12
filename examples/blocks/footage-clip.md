@@ -19,7 +19,7 @@ A public-domain film clip, full frame in its own colour, with a corner source ta
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -91,7 +91,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: footage-clip]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: footage-clip]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Assets:** `search.py <subject> --kind footage` (NASA, Prelinger PDM, NARA); every clip needs a `CREDITS.md` line.
 - **Storyboard:** `src`, `startFromSec`, `audio: false` for B-roll (with sound: `audioDb`, `audioLeadF` for a J-cut, `bed: duck|out`), `tag` (the source, top-left), `dateTag{text}` with event `date` on its word (kind `text`).

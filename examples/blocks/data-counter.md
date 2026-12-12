@@ -18,7 +18,7 @@ A number counts up to its value on the spoken number, with a label and a hand-dr
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -90,7 +90,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: data-counter]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: data-counter]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `mode: "counter"`, `value`, `prefix`/`suffix`, `label` (caps; use ` · ` rather than a comma, which reads as a full stop in the condensed caps), `ring`. Event `count` on the number's first spoken word (kind `object`) with `until` the end of its phrase.
 - **Facts:** the number comes from `RESEARCH.md`; spell it as spoken in the script.

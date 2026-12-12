@@ -14,7 +14,7 @@ This is the **editorial layer** of the framework. It answers four questions befo
 > (`tools/voice/`, `tools/studio/`) are not part of this editor. When the user asks for help with a script before
 > recording, §2–§5 are still good advice.
 
-Every rule below was measured on the Vox *Earworm* episode "Quiet Storm" (153.7 s): see `analysis/earworm-editorial.md` (upstream), cited as **E** with its section number. Timing in frames comes from `11-audio-sync.md`; the look comes from `12-vox-earworm.md`. The edit, the commands and the recipe props are in `14-production-pipeline.md`; the talking-head rules in `16-talking-head.md`. The agent playbook is `.claude/skills/talking-head-edit/SKILL.md`.
+Every rule below was measured on the Vox *Earworm* episode "Quiet Storm" (153.7 s): see `analysis/earworm-editorial.md` (upstream), cited as **E** with its section number. Timing in frames comes from `11-audio-sync.md`; the look comes from `12-vox-earworm.md`. The edit, the commands and the recipe props are in `14-production-pipeline.md`; the talking-head rules in `16-talking-head.md`. The agent playbook is `.agents/skills/talking-head-edit/SKILL.md`.
 
 The recipe names in §7 are the ones in `src/recipes/index.ts` and `src/studio/storyboard.schema.json`.
 

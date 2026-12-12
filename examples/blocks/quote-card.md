@@ -19,7 +19,7 @@ A quotation types itself out in caps, word for word, with its credit under it.
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -99,7 +99,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: quote-card]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: quote-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** word for word from a source in `RESEARCH.md`; mark cuts with `…`; never paraphrase inside quotation marks.
 - **Fit:** ≤ 4 lines of `wrap` (default 26) characters, and a credit ≤ ~40 characters (it is centred in one line).

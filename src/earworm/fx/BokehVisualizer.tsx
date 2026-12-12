@@ -73,7 +73,7 @@ export const BokehVisualizer: React.FC<BokehVisualizerProps> = ({ cues, onAt, ba
         const g = BOKEH.glow;
         return (
           <React.Fragment key={x}>
-            <div style={{ position: "absolute", left: x - g / 2, top: BOKEH.y - g / 2, width: g, height: g, borderRadius: g, background: `radial-gradient(circle, ${voxEarworm.glowCore} 0 9%, ${voxEarworm.glowBody} 22%, ${voxEarworm.glow}99 52%, transparent 72%)`, mixBlendMode: "screen" }} />
+            <div style={{ position: "absolute", left: x - g / 2, top: BOKEH.y - g / 2, width: g, height: g, borderRadius: g, background: `radial-gradient(circle, ${voxEarworm.glowCore} 0 9%, ${voxEarworm.glowBody} 22%, color-mix(in srgb, ${voxEarworm.glow} 60%, transparent) 52%, transparent 72%)`, mixBlendMode: "screen" }} />
             {h > 60 && (
               <div style={{ position: "absolute", left: x - BOKEH.bar.w / 2, top: BOKEH.y - h / 2, width: BOKEH.bar.w, height: h, borderRadius: 3, background: voxEarworm.glowCore, boxShadow: `0 0 ${BOKEH.bar.glow / 2}px ${BOKEH.bar.glow / 3}px ${voxEarworm.glow}, 0 0 8px 2px ${voxEarworm.glowBody}` }} />
             )}

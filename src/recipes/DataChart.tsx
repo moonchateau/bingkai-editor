@@ -63,8 +63,8 @@ export const DataChart: React.FC<RecipeProps<DataChartProps>> = ({ ctx, mode = "
         return (
           <React.Fragment key={i}>
             <div style={{ position: "absolute", left: x, top: 840 - h, width: bw, height: h, background: voxEarworm.accent }} />
-            <div style={{ position: "absolute", left: x - 40, width: bw + 80, textAlign: "center", top: 870, ...capTrim, ...typeStyle({ ...earwormType.stripLabel, cap: 40 }) }}>{b.label}</div>
-            {g > 0.95 && <div style={{ position: "absolute", left: x - 40, width: bw + 80, textAlign: "center", top: 840 - h - 64, ...capTrim, ...typeStyle({ ...earwormType.keyword, cap: 48, color: "#EDEDED" }) }}>{b.display ?? String(b.value)}</div>}
+            <div style={{ position: "absolute", left: x - 40, width: bw + 80, textAlign: "center", top: 870, ...capTrim, ...typeStyle({ ...earwormType.stripLabel, cap: 40, color: voxEarworm.onGroundText }) }}>{b.label}</div>
+            {g > 0.95 && <div style={{ position: "absolute", left: x - 40, width: bw + 80, textAlign: "center", top: 840 - h - 64, ...capTrim, ...typeStyle({ ...earwormType.keyword, cap: 48, color: voxEarworm.onGround }) }}>{b.display ?? String(b.value)}</div>}
           </React.Fragment>
         );
       })}

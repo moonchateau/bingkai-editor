@@ -142,14 +142,18 @@ def main() -> int:
     if r.returncode != 0:
         errors += [f"catalog: {ln.strip()}" for ln in r.stdout.splitlines() if "ERROR" in ln] or ["catalog check failed"]
 
-    # skills
-    sk = ROOT / ".claude" / "skills"
+    # skills: the source is .agents/skills (Antigravity and other agents); .claude/skills is a generated copy
+    sk = ROOT / ".agents" / "skills"
     for d in sorted(sk.iterdir()) if sk.exists() else []:
         if not (d / "SKILL.md").exists():
             continue
         head = (d / "SKILL.md").read_text(encoding="utf-8").split("---")
         if len(head) < 3 or f"name: {d.name}" not in head[1] or "description:" not in head[1]:
             errors.append(f"skill {d.name}: SKILL.md needs front matter with name: {d.name} and a description")
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "dev" / "sync_skills.py"), "--check"], cwd=ROOT,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        errors += [f"skills: {ln.strip()} (run tools/py tools/dev/sync_skills.py)" for ln in r.stdout.splitlines()] or ["skills: sync check failed"]
 
     if a.list:
         for p in files:

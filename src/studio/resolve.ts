@@ -2,6 +2,7 @@ import { AUDIO_DEFAULTS, createCueIndex, cueFrame, syncF, type CueIndex, type Cu
 import { MIX_PROFILES, SYNC_PROFILES, bedDefaults, profileOf, type ProfileName } from "../audio/profiles";
 import { AROLL_DEFAULTS, markJumpCuts, type ARoll, type ResolvedARoll } from "./aroll";
 import type { Anchor, EventKind, MusicTrack, Overlay, Scene, SfxItem, Storyboard, Transition } from "./types";
+import type { GroundName, PaletteName } from "../tokens/palettes";
 
 /** Default edge per event kind (only `pop` rides the stressed syllable). */
 const KIND_EDGE: Partial<Record<EventKind, "stress">> = { pop: "stress" };
@@ -56,7 +57,7 @@ export type ResolvedClip = {
 export type ResolvedTrack = Omit<MusicTrack, "in" | "out" | "src"> & { src: string; in: number; out: number };
 export type ResolvedSfx = { src: string; kit: boolean; at: number; gainDb?: number; peak: boolean };
 export type ResolvedStoryboard = {
-  slug: string; fps: number; look: NonNullable<Storyboard["look"]>; profile: ProfileName; durationInFrames: number;
+  slug: string; fps: number; look: NonNullable<Storyboard["look"]>; palette: PaletteName; ground: GroundName; profile: ProfileName; durationInFrames: number;
   aroll: ResolvedARoll;
   /** the picture, tiled: cutaways plus implicit TalkingHead scenes in every gap */
   scenes: ResolvedScene[];
@@ -296,7 +297,7 @@ export const resolveStoryboard = (sb: Storyboard, slug: string, voCues: Cues, ar
   const style = { ...AROLL_DEFAULTS, ...(sb.aroll ?? {}), face: { ...AROLL_DEFAULTS.face, ...(sb.aroll?.face ?? {}) } };
   const resolvedARoll: ResolvedARoll = { ...aroll, fps, segments: markJumpCuts(segments), style };
   return {
-    slug, fps, look: sb.look ?? "voxEarworm", profile, durationInFrames: Math.max(1, videoEnd), aroll: resolvedARoll,
+    slug, fps, look: sb.look ?? "voxEarworm", palette: sb.palette ?? "periwinkle", ground: sb.ground ?? "black", profile, durationInFrames: Math.max(1, videoEnd), aroll: resolvedARoll,
     scenes, overlays, music, sfx, ...(clips.length ? { clips } : {}), assets: [...assets],
   };
 };

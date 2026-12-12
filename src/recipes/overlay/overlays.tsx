@@ -3,7 +3,9 @@ import { Img, OffthreadVideo, staticFile } from "remotion";
 import { KineticWord, LabelStrip, TornBox, TornPhoto } from "../../earworm";
 import { DesignSpace } from "../../lib/stage";
 import { voxEarworm } from "../../tokens/colors";
-import { earwormType } from "../../tokens/type";
+import { earwormType, typeStyle, type TypeRole } from "../../tokens/type";
+import { useDrawingFrame } from "../../lib/time";
+import { capTrim, useInlineWidth } from "../../type/shared";
 import { CornerTag } from "../../type/CornerTag";
 import { LowerThird, type LowerThirdProps } from "../../type/LowerThird";
 import { Placeholder, ev, isMissing, warnOnce, type RecipeProps } from "../shared";
@@ -31,7 +33,7 @@ export type KeywordPopProps = {
   text: string;
   /** a smaller second line */
   sub?: string;
-  /** `strip` (default): off-white caps on a charcoal torn strip. `kinetic`: big periwinkle caps that pop on the stressed
+  /** `strip` (default): off-white caps on a charcoal torn strip. `kinetic`: big accent caps on a charcoal plate that pop on the stressed
    *  syllable (event `pop`) */
   style?: "strip" | "kinetic";
   side?: Side;
@@ -39,16 +41,42 @@ export type KeywordPopProps = {
   x?: number;
   y?: number;
 };
+/** Charcoal torn plate sized to a kinetic word (cap box centred on x, y, as KineticWord sets it), on from `at`. */
+const KineticPlate: React.FC<{ text: string; role: TypeRole; x: number; y: number; at: number; padX: number; padY: number; seed: string }> = ({
+  text, role, x, y, at, padX, padY, seed,
+}) => {
+  const f = useDrawingFrame();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const tw = useInlineWidth(ref);
+  const w = tw + 2 * padX;
+  const h = role.cap + 2 * padY;
+  return (
+    <>
+      <div ref={ref} aria-hidden style={{ position: "absolute", visibility: "hidden", whiteSpace: "nowrap", ...capTrim, ...typeStyle({ ...role, leading: 1 }) }}>{text}</div>
+      {f >= at && tw > 0 && <TornBox width={w} height={h} color={voxEarworm.strip} seed={seed} rough={10} style={{ position: "absolute", left: x - w / 2, top: y - h / 2 }} />}
+    </>
+  );
+};
+
 /** Overlay "keyword pop": the word the speaker is stressing, beside them. Events: `pop` (default: the overlay start). */
 export const KeywordPop: React.FC<RecipeProps<KeywordPopProps>> = ({ ctx, text, sub, style = "strip", side = "left", x, y }) => {
   const at = ev(ctx, "pop", 0);
   if (style === "kinetic") {
     // fit the word into its third of the frame (≤ 720 px wide): condensed caps run ≈ 0.57 cap per character
     const cap = Math.min(earwormType.keyword.cap, Math.floor(720 / (Math.max(1, text.length) * 0.57)));
+    const kx = x ?? (side === "left" ? 420 : 1500);
+    const ky = y ?? (sub ? 470 : 540);
+    const sx = x ?? (side === "left" ? 400 : 1520);
+    const sy = (y ?? 470) + 130;
+    const role = { ...earwormType.keyword, cap };
+    const subRole = { ...earwormType.stripLabel, cap: 48 };
+    // over the camera the accent cannot carry itself (2.6:1 on a light wall): each word sits on a charcoal torn plate
     return (
       <DesignSpace>
-        <KineticWord text={text} delay={at} x={x ?? (side === "left" ? 420 : 1500)} y={y ?? (sub ? 470 : 540)} role={{ ...earwormType.keyword, cap }} glitch="white" seed={`${ctx.seed}-w`} />
-        {sub && <KineticWord text={sub} delay={at + 8} x={x ?? (side === "left" ? 400 : 1520)} y={(y ?? 470) + 130} role={{ ...earwormType.stripLabel, cap: 48 }} seed={`${ctx.seed}-s`} />}
+        <KineticPlate text={text} role={role} x={kx} y={ky} at={at} padX={30} padY={20} seed={`${ctx.seed}-wp`} />
+        <KineticWord text={text} delay={at} x={kx} y={ky} role={role} glitch="white" seed={`${ctx.seed}-w`} />
+        {sub && <KineticPlate text={sub} role={subRole} x={sx} y={sy} at={at + 8} padX={20} padY={13} seed={`${ctx.seed}-sp`} />}
+        {sub && <KineticWord text={sub} delay={at + 8} x={sx} y={sy} role={subRole} seed={`${ctx.seed}-s`} />}
       </DesignSpace>
     );
   }

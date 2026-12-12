@@ -18,7 +18,7 @@ Our series name glitches in with a tagline; the video ends on it.
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -80,7 +80,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: end-card]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: end-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Storyboard:** `title`, `tagline`; `transitionIn: {"kind": "glitchCut"}`; the storyboard's `end: {"scene": "end", "tailSec": 3–3.5}`. Start it about 20 f after the last word (`edge: "end"`).
 - **Never** a real channel's mark or wordmark: always the user's own series name (`NOTICE.md`).

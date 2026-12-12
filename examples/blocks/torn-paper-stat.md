@@ -20,7 +20,7 @@ Three paper scraps slide in: the number on a white scrap, the context on a grey 
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -108,7 +108,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: torn-paper-stat]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: torn-paper-stat]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** the number and the context come from `RESEARCH.md`. The payoff may be unspoken (the reference shows it before the word) but it must still be true.
 - **Storyboard:** `value` (as it reads: "25,000"), `unit`, `context`, `payoff` (caps), `image` (a full-frame picture in a paper mat, e.g. a map) or `ground`, `source`. Events `value` on the number's first word, `context`, `payoff` (kind `object`). Long lines shrink to fit one line.

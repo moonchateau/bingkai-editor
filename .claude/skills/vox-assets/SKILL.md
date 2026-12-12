@@ -2,6 +2,7 @@
 name: vox-assets
 description: Find, fetch and grow free-licence assets for Vox-style videos — public-domain/CC0 archival photos, engravings, documents, historical and Natural Earth maps, cut-outs, paper textures, hand-drawn marks, sound effects, music beds and footage. Search the shared catalog, download on demand, source new material from the web with licence checks, and add good finds to the catalog for the next project. Use when the user asks for assets, "collect more assets", a specific kind of image/sound/map, or wants to contribute to the library.
 ---
+<!-- generated from .agents/skills/vox-assets/ by tools/dev/sync_skills.py: edit the source, then re-run it -->
 
 # The shared asset catalog
 

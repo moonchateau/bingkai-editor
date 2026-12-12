@@ -19,7 +19,7 @@ A chapter number on an aged scrap and a halftone title strip build over a sectio
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -106,7 +106,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: torn-paper-chapter-card]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: torn-paper-chapter-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): the card holds 3–4 s (measured 3.1–4.0 s): if the chapter's first line is short, let the card run under the next phrase too, and start the next scene on a later word.
 - **Storyboard:** `number` ("One", "Two"…) or `kicker` (an end card), `title` (1–3 words), `ground` (one colour per chapter), `pieces[]` right of the title (x ≥ 880): `kind: "engraving"` (maps, engravings, multiplied onto the paper) and `kind: "print"` (photos, with a shadow). Event `title` on the spoken title word (kind `title`).

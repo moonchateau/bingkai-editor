@@ -4,7 +4,7 @@ How this editor turns a raw recording of a speaker into a long-form video in the
 (measured on Vox's own videos); this doc holds the **editing defaults of this tool**. They are starting points chosen
 for this format, not measurements: change them per channel, and write down what you change (§8).
 
-The pipeline and the file formats are doc 14; the agent playbook is `.claude/skills/talking-head-edit/SKILL.md`.
+The pipeline and the file formats are doc 14; the agent playbook is `.agents/skills/talking-head-edit/SKILL.md`.
 
 ## 1 · The shape of a talking-head video
 
@@ -101,6 +101,30 @@ cutaway recipe in more detail. In a block page, the "Script" notes describe the 
 - `voxScrapbook` suits science and "how it works" channels (doc 15). Its six recipes plus the overlays work with it.
 - `voxLight` (today's Vox explainer) is only partly covered: most cutaway recipes still draw Earworm content on it.
 - One look per channel. The look is what makes a series recognisable.
+- **Palettes (Earworm):** one accent per video, chosen by topic in `PLAN.md` and set as the storyboard's `palette`.
+  Only the accent family changes (key words, data, rings, packets, cables, glow); the black ground, B/W prints,
+  charcoal strips and condensed caps stay. `periwinkle` is the one measured on Vox; the others are derived from it in
+  OKLCH with the same lightness steps (`src/tokens/palettes.ts`).
+
+  | `palette` | accent | for | broken / lost things |
+  |---|---|---|---|
+  | `periwinkle` (default) | #6B74DE | technology, the internet, how things work | data red |
+  | `merah` | #E54D45 | history, politics, national stories | white X on a grey line |
+  | `oranye` | #EA7028 | economy, energy, industry, prices | white X on a grey line |
+  | `kunyit` | #EBAA2D | culture, food, archives, old history | data red |
+  | `hijau` | #4AB962 | environment, farming, nature | white X on a grey line |
+  | `toska` | #0BBDB3 | science, health, the sea | data red |
+  | `jambu` | #DD5F9D | society, people, psychology, pop culture | white X on a grey line |
+
+  Every accent passes 4.5:1 on the black ground and none passes 3:1 on a light wall behind the speaker, so kinetic
+  `KeywordPop` words sit on a charcoal plate. Merah is the data red itself; oranye, jambu and hijau sit too near it for
+  colour-blind viewers, hence the white X. On the white-paper ground the ink carries text and the accent is a
+  highlighter: kunyit, toska and hijau are under 2.4:1 there. Kunyit takes over the end-card underline from the lemon.
+- **Ground:** `"ground": "paper"` puts every cutaway on Earworm's white paper (#F6F6F6) instead of the black collage.
+  What was drawn light on the ground (icons, ground labels, the white paper tags of a network diagram, source lines)
+  turns to near-black ink; the palette's accent family darkens to at least 3.6:1 on the paper (same hue, same steps:
+  toska #0BBDB3 becomes #049089); a white-X alert becomes an ink X; prints get a soft contact shadow; maps print light.
+  Strips, tapes, the end card and everything over the camera keep their colours. Giant-word cards follow the ground.
 - **No Vox branding:** never Vox's logo, wordmark, bug or series titles (`NOTICE.md`). The end card and any ident use the
   channel's own name.
 

@@ -6,6 +6,7 @@ import { DESIGN_LANDSCAPE, DesignSizeProvider } from "../lib/stage";
 import { paperDesk } from "../tokens/colors";
 import { SMALL_SANS, VOX_SANS } from "../tokens/fonts";
 import { StyleProvider } from "../tokens/theme";
+import { GroundContext, PaletteContext, paletteFamily, paletteVars } from "../tokens/palettes";
 import { ARollProvider, type ARoll } from "./aroll";
 import { publicPath, resolveStoryboard, type ResolvedStoryboard } from "./resolve";
 import { StoryAudio } from "./StoryAudio";
@@ -70,17 +71,26 @@ export const EditVideo: React.FC<EditVideoProps> = ({ project, data, preview }) 
   if (!data || !idx) return <AbsoluteFill style={{ background: "#0A0A0A" }} />;
   const r = data.resolved;
   return (
+    <PaletteContext.Provider value={paletteFamily(r.palette, r.ground)}>
+    <GroundContext.Provider value={r.ground}>
     <StyleProvider style={r.look}>
       <DesignSizeProvider value={DESIGN_LANDSCAPE}>
         <ARollProvider value={r.aroll}>
-          <AbsoluteFill style={{ background: "#0A0A0A" }}>
+          <AbsoluteFill style={{ background: "#0A0A0A", ...paletteVars(r.palette, r.ground) }}>
             <Timeline scenes={r.scenes} cues={idx} fps={r.fps} missing={missing} end={r.durationInFrames} finish={preview ? PREVIEW_FINISH : undefined} />
-            <OverlayLayer overlays={r.overlays} cues={idx} fps={r.fps} missing={missing} end={r.durationInFrames} />
+            {/* overlays sit on the camera or on their own strips, never on the paper: they keep the black-ground accent */}
+            <AbsoluteFill style={paletteVars(r.palette, "black")}>
+              <PaletteContext.Provider value={paletteFamily(r.palette, "black")}>
+                <OverlayLayer overlays={r.overlays} cues={idx} fps={r.fps} missing={missing} end={r.durationInFrames} />
+              </PaletteContext.Provider>
+            </AbsoluteFill>
           </AbsoluteFill>
           <StoryAudio cues={idx} music={r.music} sfx={r.sfx} clips={r.clips} missing={missing} />
         </ARollProvider>
       </DesignSizeProvider>
     </StyleProvider>
+    </GroundContext.Provider>
+    </PaletteContext.Provider>
   );
 };
 

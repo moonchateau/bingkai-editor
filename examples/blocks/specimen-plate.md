@@ -20,7 +20,7 @@ A white plate titled "DIAGRAM OF …": the specimen tumbles in over a disc, a ma
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -149,7 +149,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: specimen-plate]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: specimen-plate]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Coordinates:** give `subject` x, y, w, h in the image's own aspect (the magnifier relies on it). The magnifier ring sits on the detail (design px = subject.x + image_x × w / image_width); the big circle (`bx`, `by`, `br`) in free space, usually upper right; labels below it with `from` on the detail.
 - **Storyboard:** `title`, `subject`, `backdrop` (a disc behind; false for none), `magnifier`, `labels[]` (`fig`, `lines`, `x`, `y`, `from`), `swap` (`subject` and/or `labels` change on event `swap`), `source`. Events `magnifier` on the part's name, `label0…3`, `swap`.

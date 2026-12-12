@@ -21,7 +21,8 @@ import { CapsLine, RecipeFrame, clamp01, type RecipeProps } from "./shared";
  */
 
 // local constants (design px); not tokens: specific to this recipe
-const RED = "#C03D40"; // broken / congested link, lost packet (voxExplainer.red: the kit's data red)
+// broken / congested link, lost packet: the palette's alert (the kit's data red, or a white X where the accent is near red)
+const RED = voxEarworm.alert;
 const LINK_W = 5;
 const PKT_H = 46;
 const PKT_CAP = 26;
@@ -184,10 +185,10 @@ export type NetworkDiagramProps = {
 };
 
 const TAG_COLORS: Record<NdColor, { bg: string; ink: string }> = {
-  white: { bg: voxEarworm.tornWhite, ink: voxEarworm.displayDark },
+  white: { bg: voxEarworm.paperTag, ink: voxEarworm.paperTagInk },
   accent: { bg: voxEarworm.accent, ink: voxEarworm.white },
   grey: { bg: voxEarworm.labelGrey, ink: voxEarworm.displayDark },
-  red: { bg: RED, ink: voxEarworm.white },
+  red: { bg: RED, ink: voxEarworm.alertInk },
 };
 
 /** pop scale of a node: .58 → .8 → 1 over 9 frames @25 (the kit's data-dot pop, src/explainer/DotPop.tsx) */
@@ -213,11 +214,11 @@ const nodeHalfH = (n: NdNode) => {
 
 const NodeShape: React.FC<{ n: NdNode }> = ({ n }) => {
   const s = n.scale ?? 1;
-  const ink = voxEarworm.tornWhite;
-  const fill = voxEarworm.groundScrap;
+  const ink = voxEarworm.onGround;
+  const fill = voxEarworm.groundFill;
   switch (n.kind ?? "device") {
     case "dot":
-      return <circle r={10 * s} fill={voxEarworm.offWhite} />;
+      return <circle r={10 * s} fill={voxEarworm.onGround} />;
     case "phone":
       return (
         <g transform={`scale(${s})`}>
@@ -433,7 +434,7 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
           })}
           {m && m.pts.map((pt, i) => {
             const s = popScale(f, meshDotAt(i), k);
-            return s > 0 ? <circle key={`md${i}`} cx={pt.x} cy={pt.y} r={7 * s} fill={voxEarworm.offWhite} /> : null;
+            return s > 0 ? <circle key={`md${i}`} cx={pt.x} cy={pt.y} r={7 * s} fill={voxEarworm.onGround} /> : null;
           })}
           {m && mesh?.pulse && m.edges.slice(0, 48).map(([a, b], i) => {
             const start = meshAt + (mesh.stagger ?? 18 * k) + 6 * k;
@@ -447,7 +448,7 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
             if (!g) return null;
             const p = ease("enter")(clamp01((f - g.at) / (8 * k)));
             const broken = g.l.breakAt !== undefined && f >= g.l.breakAt;
-            const color = broken ? RED : voxEarworm.indigo;
+            const color = broken ? voxEarworm.alertLine : voxEarworm.indigo;
             const w = LINK_W + (broken ? 2 : 0);
             if (p <= 0) return null;
             // RevealPath draws with a dash pattern of its own: a dashed link is revealed solid, then shown dashed
@@ -472,7 +473,7 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
           return (
             <React.Fragment key={`lx${i}`}>
               {g.l.breakAt !== undefined && <XMark x={mid.x} y={mid.y} size={70} delay={g.l.breakAt} duration={8} color={RED} strokeWidth={7} seed={`${ctx.seed}-x${i}`} />}
-              {g.l.label && f >= g.at + 6 * k && <CapsLine text={g.l.label} x={mid.x} y={mid.y + 40} role="subLabel" cap={26} color={voxEarworm.labelGrey} seed={`${ctx.seed}-ll${i}`} />}
+              {g.l.label && f >= g.at + 6 * k && <CapsLine text={g.l.label} x={mid.x} y={mid.y + 40} role="subLabel" cap={26} color={voxEarworm.onGroundSoft} seed={`${ctx.seed}-ll${i}`} />}
             </React.Fragment>
           );
         })}
@@ -499,15 +500,15 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
               const rot = cutP * (rand(`${ctx.seed}-pr${i}`) * 2 - 1) * 5;
               const dy = cutP * (rand(`${ctx.seed}-py${i}`) * 2 - 1) * 14;
               return (
-                <div key={`sp${i}`} style={{ position: "absolute", left: c.x - pieceW / 2, top: c.y - stripH / 2 + dy, width: pieceW + 1, height: stripH, background: voxEarworm.tornWhite, transform: `rotate(${rot}deg)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {strip.numbered && cutP > 0.5 && <div style={{ ...capTrim, ...typeStyle({ ...earwormType.subLabel, cap: PKT_CAP, color: voxEarworm.displayDark }) }}>{i + 1}</div>}
+                <div key={`sp${i}`} style={{ position: "absolute", left: c.x - pieceW / 2, top: c.y - stripH / 2 + dy, width: pieceW + 1, height: stripH, background: voxEarworm.paperTag, transform: `rotate(${rot}deg)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {strip.numbered && cutP > 0.5 && <div style={{ ...capTrim, ...typeStyle({ ...earwormType.subLabel, cap: PKT_CAP, color: voxEarworm.paperTagInk }) }}>{i + 1}</div>}
                 </div>
               );
             })}
           </div>
         )}
         {strip?.text && f >= (strip.at ?? 0) + 4 * k && cutP < 0.3 && (
-          <CapsLine text={strip.text} x={strip.x + strip.w / 2} y={strip.y + stripH / 2} role="subLabel" cap={34} color={voxEarworm.displayDark} seed={`${ctx.seed}-st`} />
+          <CapsLine text={strip.text} x={strip.x + strip.w / 2} y={strip.y + stripH / 2} role="subLabel" cap={34} color={voxEarworm.paperTagInk} seed={`${ctx.seed}-st`} />
         )}
         {strip && strip.cutAt !== undefined && f >= strip.cutAt - 4 * k && cutP < 1 && (
           <Layer>
@@ -523,13 +524,13 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
           const c = slotCentre(i);
           const missing = tray.sortAt !== undefined && f >= tray.sortAt + 8 * k && !filled.has(i);
           return (
-            <div key={`ts${i}`} style={{ position: "absolute", left: c.x - SLOT_W / 2, top: c.y - PKT_H / 2, width: SLOT_W, height: PKT_H, border: `3px dashed ${missing ? RED : voxEarworm.labelGrey}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div key={`ts${i}`} style={{ position: "absolute", left: c.x - SLOT_W / 2, top: c.y - PKT_H / 2, width: SLOT_W, height: PKT_H, border: `3px dashed ${missing ? RED : voxEarworm.onGroundSoft}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {missing && <div style={{ ...capTrim, ...typeStyle({ ...earwormType.subLabel, cap: PKT_CAP, color: RED }) }}>?</div>}
             </div>
           );
         })}
         {tray?.label && f >= (tray.at ?? 0) && (
-          <CapsLine text={tray.label} x={tray.x} y={tray.y - PKT_H / 2 - 34} role="subLabel" cap={28} color={voxEarworm.labelGrey} seed={`${ctx.seed}-tl`} />
+          <CapsLine text={tray.label} x={tray.x} y={tray.y - PKT_H / 2 - 34} role="subLabel" cap={28} color={voxEarworm.onGroundSoft} seed={`${ctx.seed}-tl`} />
         )}
 
         {/* packets */}
@@ -561,8 +562,8 @@ export const NetworkDiagram: React.FC<RecipeProps<NetworkDiagramProps>> = ({
           );
         })}
         {tray && tray.mergeAt !== undefined && f >= tray.mergeAt && (
-          <div style={{ position: "absolute", left: tray.x - (tray.n * SLOT_W) / 2, top: tray.y - PKT_H / 2, width: tray.n * SLOT_W, height: PKT_H, background: voxEarworm.tornWhite, transformOrigin: "50% 50%", transform: `scaleY(${ease("enter")(clamp01((f - tray.mergeAt + 1) / (5 * k)))})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {tray.text && <div style={{ whiteSpace: "nowrap", ...capTrim, ...typeStyle({ ...earwormType.subLabel, cap: 30, color: voxEarworm.displayDark }) }}>{tray.text}</div>}
+          <div style={{ position: "absolute", left: tray.x - (tray.n * SLOT_W) / 2, top: tray.y - PKT_H / 2, width: tray.n * SLOT_W, height: PKT_H, background: voxEarworm.paperTag, transformOrigin: "50% 50%", transform: `scaleY(${ease("enter")(clamp01((f - tray.mergeAt + 1) / (5 * k)))})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {tray.text && <div style={{ whiteSpace: "nowrap", ...capTrim, ...typeStyle({ ...earwormType.subLabel, cap: 30, color: voxEarworm.paperTagInk }) }}>{tray.text}</div>}
           </div>
         )}
       </div>

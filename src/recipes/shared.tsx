@@ -6,6 +6,7 @@ import { Paper } from "../effects/Paper";
 import { DesignSpace, useDesignSize, useFrameDesign } from "../lib/stage";
 import { useDrawingFrame } from "../lib/time";
 import { voxEarworm } from "../tokens/colors";
+import { useGround } from "../tokens/palettes";
 import { ease } from "../tokens/easing";
 import { useTheme, type PaperKind } from "../tokens/theme";
 import { earwormType, typeStyle } from "../tokens/type";
@@ -48,8 +49,10 @@ export const warnOnce = (msg: string) => {
  * "auto" (default): the Earworm black collage (bit-identical to before), except on the light look, which draws its paper ground.
  * "collage" forces the black collage, "theme" the look's paper (`theme.paper`), "none" no ground (full-bleed screen capture). `paper` overrides the theme's paper kind (e.g. "lightGhost").
  */
-export const RecipeFrame: React.FC<{ seed: string; variant?: "black" | "whitePaper"; ground?: "auto" | "collage" | "theme" | "none"; paper?: PaperKind; children: React.ReactNode }> = ({ seed, variant = "black", ground = "auto", paper, children }) => {
+export const RecipeFrame: React.FC<{ seed: string; variant?: "black" | "whitePaper"; ground?: "auto" | "collage" | "theme" | "none"; paper?: PaperKind; children: React.ReactNode }> = ({ seed, variant: variantProp, ground = "auto", paper, children }) => {
   const theme = useTheme();
+  // the storyboard's ground (`ground: "paper"`) unless the recipe asks for one
+  const variant = variantProp ?? (useGround() === "paper" ? "whitePaper" : "black");
   const kind = ground === "auto" ? (theme.name === "voxLight" || theme.name === "voxScrapbook" ? "theme" : "collage") : ground;
   // short format, landscape recipe: its 1920×1080 design box is a letterboxed band, so the look's paper is drawn ONCE
   // over the whole portrait frame (in the frame's own design space) instead of inside the band
@@ -130,8 +133,10 @@ export const CapsLine: React.FC<{ text: string; x: number; y: number; role?: key
   text, x, y, role = "keyword", color, cap, align = "center", seed = "caps", opacity = 1,
 }) => {
   const r = earwormType[role];
+  // labels drawn on the ground follow the ground's ink (offWhite / labelGrey on black, near-black on paper)
+  const groundInk = r.color === voxEarworm.offWhite ? voxEarworm.onGroundText : r.color === voxEarworm.labelGrey ? voxEarworm.onGroundSoft : r.color;
   return (
-    <div style={{ position: "absolute", left: x, top: y - (cap ?? r.cap) / 2, whiteSpace: "nowrap", transform: align === "center" ? "translateX(-50%)" : undefined, opacity, ...capTrim, ...typeStyle({ ...r, cap: cap ?? r.cap, color: color ?? r.color, leading: 1 }), ...distressMask(Math.abs(hash(seed)) % 900, 0) }}>
+    <div style={{ position: "absolute", left: x, top: y - (cap ?? r.cap) / 2, whiteSpace: "nowrap", transform: align === "center" ? "translateX(-50%)" : undefined, opacity, ...capTrim, ...typeStyle({ ...r, cap: cap ?? r.cap, color: color ?? groundInk, leading: 1 }), ...distressMask(Math.abs(hash(seed)) % 900, 0) }}>
       {text}
     </div>
   );

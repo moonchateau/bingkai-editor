@@ -19,7 +19,7 @@ A year flies in over torn archival prints, with the place under it: the first se
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -103,7 +103,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: cold-open-year]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: cold-open-year]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): one sentence that names the time (and the place); spell the year as spoken. Anchor the scene on the sentence's first word.
 - **Storyboard:** `year` (digits), `place` (caps), `pieces[]` with `x, y, w, h` in design px (1920×1080) that follow each picture's aspect; keep the centre band free for the year. Event `year` on the year's first spoken word (kind `text`).

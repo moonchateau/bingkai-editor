@@ -37,6 +37,25 @@
         "voxScrapbook"
       ]
     },
+    "palette": {
+      "enum": [
+        "periwinkle",
+        "merah",
+        "oranye",
+        "kunyit",
+        "hijau",
+        "toska",
+        "jambu"
+      ],
+      "description": "accent palette of the Earworm look (src/tokens/palettes.ts). Default periwinkle, the measured one"
+    },
+    "ground": {
+      "enum": [
+        "black",
+        "paper"
+      ],
+      "description": "ground of the cutaways: black (default) or paper (Earworm white paper, ink flipped; src/tokens/palettes.ts)"
+    },
     "profile": {
       "enum": [
         "talking",

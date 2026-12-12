@@ -18,7 +18,7 @@ A portrait (or interview clip) in a window, with a decoding name card: name, rol
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -86,7 +86,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: name-card]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: name-card]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** the name and the role come from `RESEARCH.md`; the portrait must show that person (a public-domain photo of them, never a look-alike or a generic portrait with a name on it).
 - **Storyboard:** `src` (a portrait still or an interview MP4), `name`, `title`, `affiliation`; `card: "lowerThird"` and `layout: "fullframe"` for interviews on the light look. Event `resolve` on the name's first word (kind `name`).

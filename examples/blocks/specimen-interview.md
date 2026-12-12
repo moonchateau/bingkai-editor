@@ -19,7 +19,7 @@ A person in a deckle-edged print on their own paper colour, with a specimen labe
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -84,7 +84,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: specimen-interview]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: specimen-interview]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Facts:** a real name and role from `RESEARCH.md`, and a picture of that person. A historical photograph of an unnamed person gets a description instead of a name.
 - **Storyboard:** `src` (a clip or a still), `fig`, `name`, `roles[]`, `ground` (one colour per person), `watermark` (a faint map or engraving), `grade` ("bw" or "native"), `startFromSec`. The label is there from the first frame (as measured); event `label` delays it.

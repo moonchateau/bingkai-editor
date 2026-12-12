@@ -4,6 +4,7 @@ import type { Place } from "../collage/util";
 import { placeStyle } from "../collage/util";
 import { useDrawingFrame, useDrawingIndex } from "../lib/time";
 import { voxEarworm } from "../tokens/colors";
+import { useGround } from "../tokens/palettes";
 import { ease } from "../tokens/easing";
 import { PHOTO_GRADE } from "../tokens/finish";
 import { tornCirclePoints, tornRectPoints } from "./shared";
@@ -60,6 +61,8 @@ export const TornPhoto: React.FC<TornPhotoProps> = ({
   const f = useDrawingFrame();
   const di = useDrawingIndex();
   const { fps } = useVideoConfig();
+  // black on black needs no shadow; a print on the paper ground gets a soft contact shadow to lift it off the page
+  const onPaper = useGround() === "paper";
   if (f < delay) return null;
   const pad = border + rough;
   const s = boil ? `${seed}-${Math.floor(di / boil)}` : seed;
@@ -104,7 +107,7 @@ export const TornPhoto: React.FC<TornPhotoProps> = ({
     );
 
   return (
-    <div style={{ ...placeStyle({ ...place, x: (place.x ?? 0) - pad, y: (place.y ?? 0) - pad }, cw, ch), transform: `${place.rotate ? `rotate(${place.rotate}deg) ` : ""}scale(${scale})` }}>
+    <div style={{ ...placeStyle({ ...place, x: (place.x ?? 0) - pad, y: (place.y ?? 0) - pad }, cw, ch), transform: `${place.rotate ? `rotate(${place.rotate}deg) ` : ""}scale(${scale})`, filter: onPaper ? "drop-shadow(0px 6px 12px rgba(0, 0, 0, 0.28))" : undefined }}>
       <svg width={cw} height={ch} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
         <polygon points={d ? tornCirclePoints(d, s, border, rough) : tornRectPoints(width, height, s, border, rough)} fill={color} />
       </svg>

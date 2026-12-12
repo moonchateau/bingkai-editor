@@ -18,7 +18,7 @@ Our series name rises on a flat colour card under music alone, then a short sile
 
 ## Wireframe
 
-The layout at a glance (what Claude shows in a question's preview before anything is rendered):
+The layout at a glance (what the agent shows in a question's preview before anything is rendered):
 
 ```text
 +--------------------------------------+
@@ -81,7 +81,7 @@ ends (`end`, or the next scene's start):
 
 ## Agent notes
 
-How Claude turns `[block: series-ident]` into a scene (the `talking-head-edit` skill reads this section):
+How the agent turns `[block: series-ident]` into a scene (the `talking-head-edit` skill reads this section):
 
 - **Script** (upstream: narration written for the scene; in an edit the script is yours, so read this as which kind of line suits the block): put `[PAUSE 3–4]` after the thesis line so the ident has music alone.
 - **Storyboard:** start on the thesis's last word (`{"word": "…", "edge": "end", "offset": 12}`); `title` (the user's own series name, sentence case), `tagline`, `style: "card"|"overPicture"`, `cardColor` (the look's accent: `#6B74DE` on `voxEarworm`), `holdSec`, `holeF`. A sting in `sfx[]` at the same anchor (`sub_boom` or `bass_hit`, `peak: true`), and on the NEXT scene `transitionIn: {"kind": "cut", "hole": 6}`.

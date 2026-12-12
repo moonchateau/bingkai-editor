@@ -459,7 +459,7 @@ Run the parser, then check these (counts from `script.parsed.json`):
 
 ### 7.1 Lookup
 
-Only these 12 recipes exist in the storyboard engine: `ColdOpenYear`, `KeywordCut`, `PhotoCollageUnfold`, `NameCardInterview`, `KaraokeQuote`, `GiantWordCard`, `MontageCrane`, `MapRoute`, `DocumentHighlight`, `DataChart`, `QuoteCard`, `EndCard` (props: doc 14 §3).
+Only these 12 recipes exist in the storyboard engine: `ColdOpenYear`, `KeywordCut`, `PhotoCollageUnfold`, `NameCardInterview`, `KaraokeQuote`, `GiantWordCard`, `MontageCrane`, `MapRoute`, `DocumentHighlight`, `DataChart`, `QuoteCard`, `EndCard` (props: doc 14 §3). The talking-head editor adds `NetworkDiagram` (`examples/blocks/network-diagram.md`) and the scrapbook recipes (doc 15).
 - Event `kind` sets the default offset (doc 11 §2, `SYNC`): `cut` 0 · `object` +1 · `text` −7 · `pop` stress +1 · `title` +10 · `caption` −4 · `lyric` +1 · `name` +4 · `exit` 0.
 - The "E" column cites the measured evidence (frames in `analysis/earworm-editorial.md` §2).
 

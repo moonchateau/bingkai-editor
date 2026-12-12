@@ -115,9 +115,14 @@ def main():
             print(f"{s['id']}: transcript is current (--force to redo)")
             continue
         if model is None:
+            os.environ.setdefault("HF_HOME", os.path.join(os.environ.get("WHISPER_MODELS") or os.path.join(ROOT, "tools", ".models"), "hf"))
             from faster_whisper import WhisperModel
             print(f"loading whisper {model_name} (first use downloads it)...", flush=True)
-            model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) - 1))
+            # models live next to the tools (the drive the project is on), not in the user cache on the system drive
+            models = os.environ.get("WHISPER_MODELS") or os.path.join(ROOT, "tools", ".models")
+            os.makedirs(models, exist_ok=True)
+            model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) - 1),
+                                 download_root=models)
         print(f"{s['id']}: decoding {os.path.basename(path)}", flush=True)
         y = decode(path, proj["audio"].get("channel", "mix"))
         dur = len(y) / SR

@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -292,7 +293,22 @@ def download(c, outdir, hashes):
 
 def bw_grade(src, dst):
     """Vox-archive look: grayscale, strong S-curve, slightly crushed blacks."""
-    subprocess.run(["magick", src, "-colorspace", "Gray", "-level", "6%,94%", "-sigmoidal-contrast", "5,48%", dst], check=True)
+    if shutil.which("magick"):
+        subprocess.run(["magick", src, "-colorspace", "Gray", "-level", "6%,94%", "-sigmoidal-contrast", "5,48%", dst], check=True)
+        return
+    # no ImageMagick (Windows without it): the same curve with Pillow
+    import math
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    g = Image.open(src).convert("L")
+    lo, hi, k, m = 0.06, 0.94, 5.0, 0.48
+    sig = lambda x: 1 / (1 + math.exp(-k * (x - m)))  # noqa: E731
+    s0, s1 = sig(0), sig(1)
+    lut = []
+    for v in range(256):
+        x = min(1.0, max(0.0, (v / 255 - lo) / (hi - lo)))
+        lut.append(round(255 * (sig(x) - s0) / (s1 - s0)))
+    g.point(lut).save(dst)
 
 
 def cutout(src, dst, kind):
@@ -309,12 +325,16 @@ def cutout(src, dst, kind):
 
 
 def contact_sheet(files, labels, dst):
+    if not shutil.which("magick"):
+        print("  (no contact sheet: ImageMagick is not installed)")
+        return False
     cmd = ["magick", "montage"]
     for f, lb in zip(files, labels):
         cmd += ["-label", lb, f"{f}[0]"]
     cmd += ["-thumbnail", "360x360", "-geometry", "+8+8", "-tile", "4x", "-pointsize", "14",
             "-background", "#1b1b1b", "-fill", "#dddddd", dst]
     subprocess.run(cmd, check=True)
+    return True
 
 
 def main():
@@ -389,8 +409,8 @@ def main():
     append = credits
     C.append_credits(a.project, append, heading=f"Images: {a.query}")
     sheet = os.path.join(outdir, f"contact_{C.slug(a.query)}{'' if a.source == 'auto' else '_' + a.source}.png")
-    contact_sheet([d[0] for d in done], [d[1] for d in done], sheet)
-    print(f"contact sheet: {sheet}")
+    if contact_sheet([d[0] for d in done], [d[1] for d in done], sheet):
+        print(f"contact sheet: {sheet}")
 
 
 if __name__ == "__main__":

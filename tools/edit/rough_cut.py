@@ -8,6 +8,7 @@ What it removes (settings: project.json "cut", overridden by the flags):
                place is spoken more than once the LAST take wins (false starts, stumbles, "let me try that again"
                between them go too). Without a script: a phrase that the next phrase restarts (same opening words) goes.
   stutters     an immediately repeated word or run of words ("the the", "I think I think") keeps its last copy
+               (a reduplicated word, "paket-paket", which whisper splits as "paket" "-paket", is one word, not a stutter)
   head / tail  talk before the first scripted line and after the last one ("is it recording?") when there is a script
   pauses       silences longer than `maxGap` s are shortened to ~0.25 s (0.35 s after a sentence end); every kept
                stretch keeps `pad` s of air before its first and after its last word
@@ -75,6 +76,30 @@ def split_phrases(words):
     return phrases
 
 
+def lcs(a, b):
+    """longest common subsequence of two token lists as [(i, j)]; of the equally long ones, the one closest to the
+    diagonal (a misheard word, "router" for "rute", must not pull the next word to a copy further on in the script)"""
+    n, m = len(a), len(b)
+    dp = [[(0, 0)] * (m + 1) for _ in range(n + 1)]  # (matched, -distance from the diagonal)
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            v = max(dp[i - 1][j], dp[i][j - 1])
+            if a[i - 1] == b[j - 1]:
+                d = dp[i - 1][j - 1]
+                v = max(v, (d[0] + 1, d[1] - abs(i - j)))
+            dp[i][j] = v
+    out, i, j = [], n, m
+    while i and j:
+        if a[i - 1] == b[j - 1] and dp[i][j] == (dp[i - 1][j - 1][0] + 1, dp[i - 1][j - 1][1] - abs(i - j)):
+            out.append((i - 1, j - 1))
+            i, j = i - 1, j - 1
+        elif dp[i][j] == dp[i - 1][j]:
+            i -= 1
+        else:
+            j -= 1
+    return out[::-1]
+
+
 def align(phrase_toks, S, ptr):
     """best place of a phrase in the script tokens S near ptr: (start, {phrase idx: script pos}, matched, score) or None"""
     m = len(phrase_toks)
@@ -92,13 +117,11 @@ def align(phrase_toks, S, ptr):
     cs = cands(max(0, ptr - BACK), min(len(S), ptr + FWD)) or cands(0, len(S))
     best = None
     for s in cs:
-        win = S[s:s + m + 4]
-        blocks = difflib.SequenceMatcher(None, phrase_toks, win, autojunk=False).get_matching_blocks()
-        matched = sum(b.size for b in blocks)
+        pairs = lcs(phrase_toks, S[s:s + m + 4])
+        matched = len(pairs)
         score = matched / m - 0.0002 * abs(s - ptr) - (0.0004 * (ptr - s) if s < ptr else 0)
         if best is None or score > best[3]:
-            pos = {b.a + k: s + b.b + k for b in blocks for k in range(b.size)}
-            best = (s, pos, matched, score)
+            best = (s, {i: s + j for i, j in pairs}, matched, score)
     if best and (best[2] >= 2 or (m == 1 and best[2] == 1)) and best[2] / m >= 0.5:
         return best
     return None
@@ -134,6 +157,17 @@ def main():
         for w in by_src[s["id"]]:
             words.append({**w, "src": s["id"], "n": norm(w["text"]), "drop": None})
     words = [w for w in words if w["n"]]
+    # reduplication (Indonesian/Malay "paket-paket", "kira-kira"): whisper writes the second half as its own word
+    # "-paket"; join it to the first, as the script has it, so it is never taken for a stutter or a retake
+    joined = []
+    for w in words:
+        p = joined[-1] if joined else None
+        if p and w["text"].lstrip().startswith("-") and p["src"] == w["src"] and w["start"] - p["end"] < PHRASE_GAP:
+            p.update(text=p["text"].rstrip() + w["text"].strip(), end=w["end"], n=p["n"] + w["n"],
+                     prob=min(p.get("prob", 1.0), w.get("prob", 1.0)))
+        else:
+            joined.append(w)
+    words = joined
     script_p = os.path.join(pdir, "script.md")
     S = script_tokens(open(script_p, encoding="utf-8").read()) if os.path.exists(script_p) else []
     has_script = len(S) >= 20
@@ -200,11 +234,13 @@ def main():
             elif j - k >= 6 and L is not None and R is not None:
                 unscripted.append((k, j))
             k = j
-        # head and tail: talk before the first / after the last scripted word
+        # head and tail: talk before the first / after the last scripted word, outside the phrases those words are in
+        # (a misheard first word, "Tahat ini" for "Saat ini", is part of the first line, not talk before it)
         if posd:
-            for x in range(0, posd[0]):
+            ph = {i: p for p in phrases for i in p}
+            for x in range(0, ph[posd[0]][0]):
                 words[x]["drop"] = words[x]["drop"] or "head"
-            for x in range(posd[-1] + 1, len(words)):
+            for x in range(ph[posd[-1]][-1] + 1, len(words)):
                 words[x]["drop"] = words[x]["drop"] or "tail"
     elif retakes:
         # no script: a phrase restarted by one of the next 3 phrases (same opening, within 15 s) goes

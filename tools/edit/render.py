@@ -62,7 +62,10 @@ def public_for(slug, sb):
 def remotion(args):
     cmd = [bash(), os.path.join(ROOT, "tools", "remotion-locked.sh")] + args
     print("$ npx remotion " + " ".join(args[:4]) + " ...", flush=True)
-    r = subprocess.run(cmd, cwd=ROOT)
+    # Remotion bundles and writes frames in the temp folder: keep it on the project's drive (the system drive may be full)
+    tmp = os.path.join(OUT, "tmp")
+    os.makedirs(tmp, exist_ok=True)
+    r = subprocess.run(cmd, cwd=ROOT, env={**os.environ, "TEMP": tmp, "TMP": tmp, "TMPDIR": tmp})
     if r.returncode:
         sys.exit(r.returncode)
 

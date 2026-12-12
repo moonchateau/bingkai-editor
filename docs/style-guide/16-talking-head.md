@@ -57,6 +57,7 @@ chapter of the script, one row per visual idea:
 | quotes a document, law, study or article | `DocumentHighlight` (cutaway) with the quoted words highlighted, `source` line | the page must be public domain or the user's; otherwise `QuoteCard` |
 | quotes a person | `QuoteCard` (cutaway) with attribution | the exact words, sourced |
 | tells a historical event | `ColdOpenYear`, `PhotoCollageUnfold`, `MontageCrane` or `FootageClip` (public-domain footage) | |
+| explains a mechanism (sent, split, routed, looked up, lost, re-sent, reassembled) | `NetworkDiagram` (cutaway): nodes, cables, numbered packets, each step on its word (`examples/blocks/network-diagram.md`) | one step per scene, 5–14 s; reserved example names and addresses |
 | shows something that moves | `FootageClip` (cutaway), or an inserted clip in `edit.json` when its own sound matters | sound off under the speaker unless `audio: true` |
 | starts a chapter | `ChapterTag` overlay (4–8 s), or a `GiantWordCard` / `ChapterCard` cutaway with a chapter joint (`transitionIn: {kind: "cut", hole}`) for the big turns | chapters also become YouTube chapters (`tools/edit/description.py`) |
 | makes the key claim | `TalkingHead` `framing: push` (a slow push-in) on the speaker | no graphic: the face sells it |

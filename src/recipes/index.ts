@@ -10,6 +10,7 @@ import { KeywordCut } from "./KeywordCut";
 import { MapRouteScene } from "./MapRouteScene";
 import { MontageCrane } from "./MontageCrane";
 import { NameCardInterview } from "./NameCardInterview";
+import { NetworkDiagram } from "./NetworkDiagram";
 import { PhotoCollageUnfold } from "./PhotoCollageUnfold";
 import { QuoteCard } from "./QuoteCard";
 import { SeriesIdent } from "./SeriesIdent";
@@ -23,7 +24,7 @@ import { TalkingHead } from "./TalkingHead";
 import { BulletList, ChapterTag, KeywordPop, LowerThirdOverlay, PhotoPop } from "./overlay/overlays";
 
 export * from "./shared";
-export { ColdOpenYear, DataChart, DocumentHighlight, EndCard, FootageClip, GiantWordCard, KaraokeQuote, KeywordCut, MapRouteScene, MontageCrane, NameCardInterview, PhotoCollageUnfold, QuoteCard, SeriesIdent };
+export { ColdOpenYear, DataChart, DocumentHighlight, EndCard, FootageClip, GiantWordCard, KaraokeQuote, KeywordCut, MapRouteScene, MontageCrane, NameCardInterview, NetworkDiagram, PhotoCollageUnfold, QuoteCard, SeriesIdent };
 export { ChapterCard, PaperStat, SpecimenCompare, SpecimenInterview, SpecimenPlate, StampedStat, TalkingHead };
 export { BulletList, ChapterTag, KeywordPop, LowerThirdOverlay, PhotoPop };
 
@@ -45,6 +46,8 @@ export const RECIPES: Record<string, Entry> = {
   MapRoute: { component: MapRouteScene, events: ["route", "label"] },
   DocumentHighlight: { component: DocumentHighlight, events: ["ring0", "ring1", "ring2", "hl0", "hl1", "hl2", "read", "isolate", "push"] },
   DataChart: { component: DataChart, events: ["count", "label"] },
+  // how-it-works diagrams: nodes, links, packets, timed by their own props (kit extension, not measured)
+  NetworkDiagram: { component: NetworkDiagram, events: [] },
   QuoteCard: { component: QuoteCard, events: ["type", "done", "credit"] },
   EndCard: { component: EndCard, events: [] },
   SeriesIdent: { component: SeriesIdent, events: [] },

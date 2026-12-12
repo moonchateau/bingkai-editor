@@ -28,6 +28,13 @@ import zipfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+# Windows consoles default to a legacy code page: print UTF-8 (titles with accents, ellipses) instead of failing
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "public"
 LIB = PUBLIC / "assets" / "library"

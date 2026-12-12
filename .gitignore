@@ -7,6 +7,7 @@ out/
 **/__pycache__/
 *.pyc
 tools/.venv/
+tools/.models/
 tools/local.env
 .DS_Store
 
@@ -44,21 +45,10 @@ public/audio/sfx/*
 !public/audio/sfx/README.md
 
 # ---------------------------------------------------------------------------------------------------------------
-# Video projects: only the text that defines an edit is shared (project.json, script, edit.json, storyboard,
-# plan, credits). Camera files, transcripts (the speaker's words), caches, music and downloaded assets stay local.
-# In a private repository you may delete this block to keep project media under version control.
+# Video projects stay local: scripts, transcripts, cuts, storyboards, plans, assets and caches are the channel's
+# own material, not part of the kit. The tools create video-projects/ when a project is started.
 # ---------------------------------------------------------------------------------------------------------------
-video-projects/*/media/
-video-projects/*/cache/
-video-projects/*/transcript/
-video-projects/*/audio/
-video-projects/*/TIMELINE.md
-video-projects/*/edit.prev.json
-video-projects/*/assets/**
-!video-projects/*/assets/**/
-!video-projects/*/assets/**/*.md
-!video-projects/*/assets/**/*.json
-video-projects/smoke-test/
+video-projects/
 
 # private reference material (never committed)
 reference/

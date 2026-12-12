@@ -14,6 +14,11 @@ export type DataChartProps = {
   value?: number;
   prefix?: string;
   suffix?: string;
+  /** thousands separator ("." in Indonesian, "," in English; default none: "80000") */
+  sep?: string;
+  /** decimals shown (4,3 → 1) and the decimal mark ("," in Indonesian, default ".") */
+  decimals?: number;
+  decimalMark?: string;
   /** caption under the number / above the bars */
   label?: string;
   /** bars: periwinkle bars on the black plate */
@@ -23,14 +28,20 @@ export type DataChartProps = {
 };
 
 /** Recipe "data chart" (Earworm digits / data in periwinkle): a counter that counts up with ease `grow` between events `count` and its `until`, or staggered bars. Events: `count` (kind text, default 4; `until` = end of the count, default +24 f), `label`. */
-export const DataChart: React.FC<RecipeProps<DataChartProps>> = ({ ctx, mode = "counter", value = 0, prefix = "", suffix = "", label, bars = [], ring }) => {
+/** a number in the video's notation: `sep` between thousands, `decimals` after `decimalMark` */
+const formatNumber = (n: number, sep = "", decimals = 0, decimalMark = ".") => {
+  const [int, frac] = n.toFixed(decimals).split(".");
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (frac ? decimalMark + frac : "");
+};
+
+export const DataChart: React.FC<RecipeProps<DataChartProps>> = ({ ctx, mode = "counter", value = 0, prefix = "", suffix = "", sep, decimals = 0, decimalMark, label, bars = [], ring }) => {
   const f = useDrawingFrame();
   const t0 = ev(ctx, "count", 4);
   const t1 = evUntil(ctx, "count", t0 + 24) ?? t0 + 24;
   const p = interpolate(f, [t0, Math.max(t0 + 1, t1)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease("grow") });
   const tLabel = ev(ctx, "label", t1 + 2);
   if (mode === "counter") {
-    const shown = f < t0 ? "" : `${prefix}${Math.round(value * p)}${suffix}`;
+    const shown = f < t0 ? "" : `${prefix}${formatNumber(decimals ? value * p : Math.round(value * p), sep, decimals, decimalMark)}${suffix}`;
     return (
       <RecipeFrame seed={ctx.seed}>
         <CapsLine text={shown || " "} x={960} y={470} role="digits" cap={340} seed={`${ctx.seed}-n`} />

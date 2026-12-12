@@ -43,9 +43,11 @@ export type KeywordPopProps = {
 export const KeywordPop: React.FC<RecipeProps<KeywordPopProps>> = ({ ctx, text, sub, style = "strip", side = "left", x, y }) => {
   const at = ev(ctx, "pop", 0);
   if (style === "kinetic") {
+    // fit the word into its third of the frame (≤ 720 px wide): condensed caps run ≈ 0.57 cap per character
+    const cap = Math.min(earwormType.keyword.cap, Math.floor(720 / (Math.max(1, text.length) * 0.57)));
     return (
       <DesignSpace>
-        <KineticWord text={text} delay={at} x={x ?? (side === "left" ? 400 : 1520)} y={y ?? (sub ? 470 : 540)} glitch="white" seed={`${ctx.seed}-w`} />
+        <KineticWord text={text} delay={at} x={x ?? (side === "left" ? 420 : 1500)} y={y ?? (sub ? 470 : 540)} role={{ ...earwormType.keyword, cap }} glitch="white" seed={`${ctx.seed}-w`} />
         {sub && <KineticWord text={sub} delay={at + 8} x={x ?? (side === "left" ? 400 : 1520)} y={(y ?? 470) + 130} role={{ ...earwormType.stripLabel, cap: 48 }} seed={`${ctx.seed}-s`} />}
       </DesignSpace>
     );

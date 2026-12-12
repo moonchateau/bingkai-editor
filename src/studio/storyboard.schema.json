@@ -373,6 +373,7 @@
             "MapRoute",
             "DocumentHighlight",
             "DataChart",
+            "NetworkDiagram",
             "QuoteCard",
             "EndCard",
             "SeriesIdent",
